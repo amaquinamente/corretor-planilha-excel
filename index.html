@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corretor de Planilhas para o Excel — 100% Offline</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <!-- Fail-Closed Runtime Error Surface -->
+  <div id="runtimeErrorBanner" class="runtime-error-banner" role="alert" hidden></div>
+
+
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-cluster">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="3" width="15" height="14" rx="2"></rect>
+            <line x1="2.5" y1="8" x2="17.5" y2="8"></line>
+            <line x1="8" y1="8" x2="8" y2="17"></line>
+            <polyline points="10.8 12.6 12.4 14.2 15.3 11"></polyline>
+          </svg>
+        </span>
+        <h1 class="brand-title">Corretor de Planilhas para o Excel</h1>
+        <span class="offline-badge mono" title="Processamento 100% local sem internet">
+          <span class="offline-dot" aria-hidden="true"></span>
+          100% Offline
+        </span>
+      </div>
+
+      <div class="theme-switcher" role="group" aria-label="Tema de cores">
+        <button type="button" class="theme-btn" data-theme-opt="light" aria-pressed="true">Claro</button>
+        <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false">Escuro</button>
+        <button type="button" class="theme-btn" data-theme-opt="system" aria-pressed="false">Sistema</button>
+      </div>
+    </header>
+
+    <main id="mainContent">
+      <!-- STATE 1: Arrival / Empty Dropzone -->
+      <section id="arrivalView" class="arrival-container" aria-labelledby="introHeading">
+        <h2 id="introHeading" class="intro-heading">
+          Abra planilhas exportadas no Excel sem quebrar acentos, colunas ou zeros à esquerda
+        </h2>
+        <p class="intro-subtitle">
+          Restaura palavras como <span class="mono">AÃ§Ã£o → Ação</span>, separa colunas automaticamente e protege <span class="mono">CNPJ</span>, <span class="mono">CPF</span>, <span class="mono">CEP</span> e chaves de <span class="mono">NF-e</span> contra <span class="mono">3,52E+43</span>.
+        </p>
+
+        <!-- Fail-Closed File Read Error Banner -->
+        <div id="fileErrorBanner" class="fail-closed-banner" role="alert" hidden>
+          <div class="fail-closed-body">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="icon-alert-lead" aria-hidden="true">
+              <circle cx="10" cy="10" r="8"></circle>
+              <line x1="10" y1="6" x2="10" y2="10.5"></line>
+              <circle cx="10" cy="13.8" r="0.7" fill="currentColor"></circle>
+            </svg>
+            <div>
+              <p id="fileErrorTitle" class="fail-closed-title"></p>
+              <p id="fileErrorDesc" class="fail-closed-desc"></p>
+            </div>
+          </div>
+          <button type="button" id="btnDismissFileError" class="btn-err-reset">Escolher outro arquivo</button>
+        </div>
+
+        <!-- Dropzone -->
+        <div class="dropzone-card">
+          <input
+            type="file"
+            id="fileInput"
+            class="sr-only"
+            accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values"
+          />
+          <div
+            id="dropzoneTarget"
+            class="dropzone-target"
+            role="button"
+            tabindex="0"
+            aria-describedby="dropzoneHint privacyAssurance"
+          >
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 12 15 15"></polyline>
+              </svg>
+            </span>
+            <p class="dropzone-main-text">Arraste sua planilha exportada aqui ou clique para escolher</p>
+            <p id="dropzoneHint" class="dropzone-hint">Aceita arquivos .csv, .txt e .tsv exportados de sistemas, bancos e lojas</p>
+            <span id="privacyAssurance" class="privacy-pill">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="9" width="12" height="8" rx="2"></rect>
+                <path d="M7 9V6a3 3 0 0 1 6 0v3"></path>
+              </svg>
+              100% no seu computador — nenhum dado é enviado para a internet
+            </span>
+          </div>
+        </div>
+
+        <!-- Three Realistic Brazilian Demo Scenarios -->
+        <div class="samples-section">
+          <p class="samples-heading">Ou clique em um exemplo real para testar agora:</p>
+          <div class="samples-grid">
+            <button type="button" class="sample-btn" data-sample="broken-sales">
+              <span class="sample-btn-label">Testar: Vendas quebradas (acentos + CNPJ + NF-e)</span>
+              <span class="sample-btn-meta">Corrige AÃ§Ã£o, ignora topo do ERP e trava zeros e 44 dígitos</span>
+            </button>
+            <button type="button" class="sample-btn" data-sample="ambiguous-dates">
+              <span class="sample-btn-label">Testar: Planilha com dúvidas (datas e separador)</span>
+              <span class="sample-btn-meta">Empate entre vírgula e ponto e vírgula, datas 05/06 e =SUM(...)</span>
+            </button>
+            <button type="button" class="sample-btn" data-sample="already-truncated">
+              <span class="sample-btn-label">Testar: Arquivo já salvo errado (3,52E+43)</span>
+              <span class="sample-btn-meta">Alerta honesto quando dígitos já foram apagados na origem</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATE 2: Smooth Local File-Loading Feedback -->
+      <section id="loadingView" class="loading-card" aria-live="polite" hidden>
+        <p class="loading-title">Analisando planilha no seu computador…</p>
+        <p id="loadingFileName" class="loading-sub mono"></p>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-bar"></div>
+        </div>
+      </section>
+
+      <!-- STATE 3: Diagnosis & Interactive Before/After Workspace -->
+      <section id="workspaceView" class="workspace" hidden>
+        <!-- Compact Diagnosis Summary Bar -->
+        <div class="diagnosis-card" aria-live="polite">
+          <div class="diagnosis-top">
+            <div class="file-identity">
+              <span class="file-icon-box" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="2.5" width="14" height="15" rx="2"></rect>
+                  <line x1="3" y1="7.5" x2="17" y2="7.5"></line>
+                  <line x1="8" y1="7.5" x2="8" y2="17.5"></line>
+                </svg>
+              </span>
+              <div>
+                <div id="activeFileName" class="file-name mono"></div>
+                <div id="activeFileMeta" class="file-meta"></div>
+              </div>
+            </div>
+
+            <div class="diagnosis-actions">
+              <button
+                type="button"
+                id="btnToggleManual"
+                class="btn-secondary"
+                aria-expanded="false"
+                aria-controls="manualAdjustmentsPanel"
+              >
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="6" x2="16" y2="6"></line>
+                  <line x1="4" y1="14" x2="16" y2="14"></line>
+                  <circle cx="8" cy="6" r="2" fill="var(--bg-card)"></circle>
+                  <circle cx="13" cy="14" r="2" fill="var(--bg-card)"></circle>
+                </svg>
+                <span>Ajustes manuais</span>
+              </button>
+
+              <button type="button" id="btnSwitchFile" class="btn-secondary">
+                Trocar arquivo
+              </button>
+            </div>
+          </div>
+
+          <div id="diagnosisPills" class="diagnosis-pills"></div>
+        </div>
+
+        <!-- Fail-Honest Ambiguity & Warning Strip (Rendered only when needed) -->
+        <div id="warningsStrip" class="warnings-strip" hidden></div>
+
+        <!-- Collapsible Manual Adjustments Panel -->
+        <div id="manualAdjustmentsPanel" class="manual-panel" hidden>
+          <div class="manual-panel-head">
+            <h3 class="manual-panel-title">Ajustes manuais da leitura</h3>
+            <button type="button" id="btnResetAuto" class="btn-link-reset" hidden>
+              Voltar para detecção automática
+            </button>
+          </div>
+
+          <div class="manual-grid">
+            <!-- Delimiter -->
+            <div class="control-box">
+              <label class="control-label" for="selectDelimiter">Separador de colunas</label>
+              <select id="selectDelimiter" class="control-select">
+                <option value=";">Ponto e vírgula (;)</option>
+                <option value=",">Vírgula (,)</option>
+                <option value="&#9;">Tabulação</option>
+                <option value="|">Barra vertical (|)</option>
+              </select>
+              <span id="delimiterAutoHint" class="control-hint"></span>
+            </div>
+
+            <!-- Encoding & Double-accent repair -->
+            <div class="control-box">
+              <label class="control-label" for="selectEncoding">Leitura de acentos (codificação)</label>
+              <select id="selectEncoding" class="control-select">
+                <option value="auto">Automático</option>
+                <option value="utf-8">UTF-8</option>
+                <option value="windows-1252">Windows-1252</option>
+                <option value="utf-16">UTF-16</option>
+              </select>
+              <label class="checkbox-row">
+                <input type="checkbox" id="checkDoubleAccent" checked />
+                <span>Restaurar acentos duplicados</span>
+              </label>
+              <div id="accentLiveDiff" class="live-diff-pill mono"></div>
+            </div>
+
+            <!-- Header row stepper & No-header toggle -->
+            <div class="control-box">
+              <label class="control-label" for="inputHeaderRow">Linha do cabeçalho</label>
+              <div class="stepper-row">
+                <div class="stepper-group">
+                  <button type="button" id="btnHeaderMinus" class="stepper-btn" aria-label="Diminuir linha do cabeçalho">−</button>
+                  <input type="number" id="inputHeaderRow" class="stepper-input mono" min="1" max="50" value="1" />
+                  <button type="button" id="btnHeaderPlus" class="stepper-btn" aria-label="Aumentar linha do cabeçalho">+</button>
+                </div>
+                <span id="headerSkippedNote" class="control-hint"></span>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="checkNoHeader" />
+                <span>Arquivo sem cabeçalho</span>
+              </label>
+            </div>
+
+            <!-- Ambiguous Date Order & Formula Safety -->
+            <div class="control-box">
+              <label class="control-label" for="selectDateOrder">Ordem de datas ambíguas</label>
+              <select id="selectDateOrder" class="control-select">
+                <option value="text-safe">Manter como texto (seguro)</option>
+                <option value="dmy">Dia/Mês/Ano (BR)</option>
+                <option value="mdy">Mês/Dia/Ano (EUA)</option>
+              </select>
+              <label class="checkbox-row checkbox-row-spaced">
+                <input type="checkbox" id="checkFormulaSafe" checked />
+                <span>Travar textos iniciados por <code class="mono">=</code>, <code class="mono">+</code>, <code class="mono">-</code> ou <code class="mono">@</code></span>
+              </label>
+              <span class="control-hint">Mantém valores negativos (<span class="mono">-120,50</span>) e telefones (<span class="mono">+55...</span>) intactos.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Visual Proof Switcher & Interactive Preview Grid -->
+        <div class="proof-card">
+          <div class="proof-toolbar">
+            <div class="view-switcher" role="tablist" aria-label="Modo de visualização da planilha">
+              <button
+                type="button"
+                class="view-tab"
+                role="tab"
+                id="tabAfter"
+                data-view="after"
+                aria-selected="true"
+              >
+                Depois (pronta para o Excel)
+              </button>
+              <button
+                type="button"
+                class="view-tab"
+                role="tab"
+                id="tabBefore"
+                data-view="before"
+                aria-selected="false"
+              >
+                Antes (como o Excel quebrava)
+              </button>
+              <button
+                type="button"
+                class="view-tab"
+                role="tab"
+                id="tabCompare"
+                data-view="compare"
+                aria-selected="false"
+              >
+                <span>Comparar correções</span>
+                <span id="compareCountBadge" class="tab-count mono">0</span>
+              </button>
+            </div>
+
+            <div id="gridLegend" class="legend-cluster" aria-label="Legenda de cores">
+              <span class="legend-item"><span class="legend-swatch swatch-ok"></span>Acento/formato corrigido</span>
+              <span class="legend-item"><span class="legend-swatch swatch-lock"></span>Zeros e dígitos protegidos</span>
+              <span class="legend-item"><span class="legend-swatch swatch-warn"></span>Atenção</span>
+            </div>
+          </div>
+
+          <div id="afterHintBar" class="after-hint-bar">
+            <span>Clique no selo abaixo do nome de qualquer coluna para alterar a regra de proteção.</span>
+            <span id="columnLockedSummary" class="mono"></span>
+          </div>
+
+          <div id="beforeContextBar" class="before-context-bar" hidden>
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-shrink" aria-hidden="true">
+              <path d="M10 3L2 17h16L10 3z"></path>
+              <line x1="10" y1="8.5" x2="10" y2="12.5"></line>
+              <circle cx="10" cy="14.8" r="0.6" fill="currentColor"></circle>
+            </svg>
+            <span id="beforeContextText"></span>
+          </div>
+
+          <!-- Table Scroll Container ("Depois" and "Antes") -->
+          <div id="gridScrollContainer" class="grid-scroll-container" tabindex="0" aria-label="Pré-visualização da planilha">
+            <table id="sheetTable" class="sheet-table"></table>
+          </div>
+
+          <div id="gridFooterBar" class="grid-footer-bar">
+            <span id="gridRowCounter"></span>
+            <button type="button" id="btnToggleAllRows" class="btn-secondary btn-toggle-rows"></button>
+          </div>
+
+          <!-- "Comparar correções" Side-by-Side Cards -->
+          <div id="compareContainer" class="compare-container" hidden></div>
+        </div>
+
+        <!-- Sticky / Anchored Primary Export Bar -->
+        <div class="export-bar">
+          <div id="exportToast" class="export-toast" role="status" aria-live="polite" hidden>
+            <span id="exportToastText"></span>
+            <button type="button" id="btnCloseToast" class="btn-toast-close">Fechar aviso</button>
+          </div>
+
+          <div class="export-main-row">
+            <div class="export-summary-cluster">
+              <span id="exportStatusIcon" class="export-status-icon" aria-hidden="true"></span>
+              <div>
+                <p id="exportSummaryTitle" class="export-summary-title"></p>
+                <p id="exportSummarySub" class="export-summary-sub"></p>
+              </div>
+            </div>
+
+            <button type="button" id="btnExportXlsx" class="btn-primary-export">
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3v10"></path>
+                <polyline points="6 9.5 10 13.5 14 9.5"></polyline>
+                <path d="M3.5 15.5v1a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-1"></path>
+              </svg>
+              <span>Baixar planilha corrigida (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Subtle Collapsible Footer Note -->
+    <footer class="footer-note-wrap">
+      <details class="footer-details">
+        <summary>Importante sobre arquivos originais e limites do Excel</summary>
+        <div class="footer-note-content">
+          <div class="footer-note-item">
+            <strong>Use sempre o arquivo original exportado</strong>
+            Se o arquivo já foi aberto com duplo clique no Excel e salvo por cima, zeros à esquerda e chaves que viraram <span class="mono">3,52E+43</span> foram apagados naquele arquivo. Exporte novamente do sistema ou banco antes de corrigir aqui.
+          </div>
+          <div class="footer-note-item">
+            <strong>Limite máximo do Excel</strong>
+            Cada aba do Excel comporta até <span class="mono">1.048.576</span> linhas e <span class="mono">16.384</span> colunas. Relatórios acima desse limite devem ser exportados em períodos menores na origem.
+          </div>
+          <div class="footer-note-item">
+            <strong>Privacidade garantida no navegador</strong>
+            Toda a leitura, diagnóstico e montagem do arquivo <span class="mono">.xlsx</span> ocorrem localmente na memória do seu computador, sem nenhum envio externo.
+          </div>
+        </div>
+      </details>
+    </footer>
+  </div>
+
+  <!-- Floating Column Protection Popover -->
+  <div id="colRulePopover" class="col-popover" role="dialog" aria-label="Regra de proteção da coluna" hidden></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
