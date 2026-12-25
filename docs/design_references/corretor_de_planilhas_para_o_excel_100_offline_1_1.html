@@ -1,0 +1,4056 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corretor de Planilhas para o Excel — 100% Offline</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg-canvas: #F4F3EE;
+      --bg-card: #FFFFFF;
+      --bg-well: #EDEBE4;
+      --bg-input: #FFFFFF;
+      --border-subtle: #DFDDD4;
+      --border-strong: #C5C2B7;
+      --ink-primary: #171715;
+      --ink-secondary: #4E4D48;
+      --ink-muted: #73716A;
+
+      --accent: #1E4976;
+      --accent-hover: #16375B;
+      --accent-soft: #E8EFF6;
+      --accent-border: #B7CCE2;
+      --accent-contrast: #FFFFFF;
+
+      --ok-text: #115E36;
+      --ok-bg: #ECF7F0;
+      --ok-border: #A9DBBE;
+
+      --warn-text: #8A4B08;
+      --warn-bg: #FEF6E7;
+      --warn-border: #F2CC85;
+
+      --err-text: #991B1B;
+      --err-bg: #FDF0F0;
+      --err-border: #F1B3B3;
+
+      --row-hover: #F8F7F3;
+      --header-cell-bg: #F7F6F2;
+      --shadow-sm: 0 1px 2px rgba(23, 23, 21, 0.05);
+      --shadow-md: 0 6px 18px rgba(23, 23, 21, 0.08);
+      --shadow-pop: 0 10px 28px rgba(23, 23, 21, 0.14);
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #111315;
+      --bg-card: #181B1F;
+      --bg-well: #21252B;
+      --bg-input: #14171A;
+      --border-subtle: #2A2F37;
+      --border-strong: #3D4450;
+      --ink-primary: #F2F4F7;
+      --ink-secondary: #B0B6C0;
+      --ink-muted: #7F8794;
+
+      --accent: #2D6AA6;
+      --accent-hover: #387BC0;
+      --accent-soft: #1B2A3A;
+      --accent-border: #2F4F6F;
+      --accent-contrast: #FFFFFF;
+
+      --ok-text: #7EE2A8;
+      --ok-bg: #12291E;
+      --ok-border: #1F4D36;
+
+      --warn-text: #FCD38D;
+      --warn-bg: #2B200E;
+      --warn-border: #594017;
+
+      --err-text: #FCA5A5;
+      --err-bg: #2C1517;
+      --err-border: #5C282C;
+
+      --row-hover: #1D2127;
+      --header-cell-bg: #1D2126;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.38);
+      --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.55);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Fail-closed runtime error banner */
+    .runtime-error-banner {
+      max-width: 1260px;
+      margin: 12px auto 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+      font-size: 14px;
+    }
+
+    /* Shell & Header */
+    .app-shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 20px 56px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .offline-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok-text);
+      flex-shrink: 0;
+    }
+
+    /* Compact 3-way segmented theme control */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      line-height: 1.35;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-subtle);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Arrival / Dropzone State */
+    .arrival-container {
+      max-width: 820px;
+      width: 100%;
+      margin: 8px auto 0;
+    }
+
+    .intro-heading {
+      margin: 0 0 8px;
+      font-size: 23px;
+      line-height: 1.28;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .intro-subtitle {
+      margin: 0 0 20px;
+      color: var(--ink-secondary);
+      font-size: 15px;
+      max-width: 740px;
+    }
+
+    /* Fail-closed File Error Banner */
+    .fail-closed-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    .fail-closed-body {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .fail-closed-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      margin: 0 0 3px;
+    }
+
+    .fail-closed-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .btn-err-reset {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--err-border);
+      background: var(--bg-card);
+      color: var(--err-text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-err-reset:hover {
+      border-color: var(--err-text);
+    }
+
+    /* Dropzone Card */
+    .dropzone-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dropzone-target {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-canvas);
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dropzone-target:hover,
+    .dropzone-target.is-dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2px;
+    }
+
+    .dropzone-main-text {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .dropzone-hint {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Demo Scenarios Section */
+    .samples-section {
+      margin-top: 18px;
+    }
+
+    .samples-heading {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin: 0 0 10px;
+    }
+
+    .samples-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sample-btn {
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sample-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .sample-btn-label {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-primary);
+      line-height: 1.35;
+    }
+
+    .sample-btn-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    /* Smooth Loading State */
+    .loading-card {
+      max-width: 560px;
+      width: 100%;
+      margin: 48px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .loading-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      margin: 0 0 4px;
+    }
+
+    .loading-sub {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0 0 16px;
+    }
+
+    .progress-track {
+      height: 6px;
+      width: 100%;
+      background: var(--bg-well);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 65%;
+      background: var(--accent);
+      border-radius: 999px;
+      animation: pulseSlide 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseSlide {
+      from { transform: translateX(-20%); width: 45%; }
+      to { transform: translateX(65%); width: 60%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress-bar {
+        animation: none;
+        width: 100%;
+      }
+    }
+
+    /* Active Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Compact Diagnosis Summary Bar */
+    .diagnosis-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diagnosis-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .file-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .file-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink-primary);
+      word-break: break-all;
+    }
+
+    .file-meta {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .diagnosis-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-well);
+    }
+
+    .btn-secondary[aria-expanded="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .diagnosis-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-well);
+      color: var(--ink-secondary);
+    }
+
+    .status-pill.is-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .status-pill.is-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .status-pill.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .status-pill.is-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    /* Fail-Honest Ambiguity & Warning Strip */
+    .warnings-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .callout {
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .callout.is-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .callout.is-err {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    .callout-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      margin: 0 0 2px;
+    }
+
+    .callout-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .callout-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-left: 28px;
+    }
+
+    .choice-chip {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .choice-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .choice-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    /* Collapsible Manual Adjustments Panel */
+    .manual-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .manual-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .manual-panel-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .btn-link-reset {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+    }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .control-box {
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .control-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .control-hint {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .live-diff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      align-self: flex-start;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .stepper-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      width: 30px;
+      height: 30px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      background: var(--bg-well);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .stepper-input {
+      width: 46px;
+      height: 30px;
+      border: none;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      background: transparent;
+      text-align: center;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    /* Main Visual Proof Card */
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .proof-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .view-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .view-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .view-tab[aria-selected="true"] {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-count {
+      font-size: 11.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .legend-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+    }
+
+    .swatch-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .swatch-lock {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .swatch-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .swatch-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .before-context-bar {
+      padding: 10px 16px;
+      background: var(--err-bg);
+      border-bottom: 1px solid var(--err-border);
+      color: var(--err-text);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .after-hint-bar {
+      padding: 8px 16px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Contained Scrollable Spreadsheet Grid */
+    .grid-scroll-container {
+      width: 100%;
+      max-width: 100%;
+      max-height: 440px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    .sheet-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
+    }
+
+    .sheet-table th,
+    .sheet-table td {
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .sheet-table th:last-child,
+    .sheet-table td:last-child {
+      border-right: none;
+    }
+
+    .sheet-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--header-cell-bg);
+      text-align: left;
+      border-bottom: 1.5px solid var(--border-strong);
+      padding: 9px 12px;
+    }
+
+    .row-num-cell {
+      width: 44px;
+      min-width: 44px;
+      text-align: right !important;
+      color: var(--ink-muted);
+      font-size: 12px;
+      background: var(--header-cell-bg);
+      user-select: none;
+    }
+
+    .sheet-table tbody tr:hover td:not(.row-num-cell) {
+      background-color: var(--row-hover);
+    }
+
+    .col-head-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .col-head-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .col-repaired-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok-text);
+      display: inline-block;
+    }
+
+    .col-rule-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .col-rule-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink-primary);
+    }
+
+    .col-rule-btn.is-locked {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .col-rule-btn.is-overridden {
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* Cell highlight states */
+    td.cell-repaired {
+      background: var(--ok-bg);
+      color: var(--ink-primary);
+    }
+
+    .sheet-table tbody tr:hover td.cell-repaired {
+      background: var(--ok-bg);
+    }
+
+    td.cell-protected {
+      background: var(--accent-soft);
+      color: var(--ink-primary);
+    }
+
+    .sheet-table tbody tr:hover td.cell-protected {
+      background: var(--accent-soft);
+    }
+
+    td.cell-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .sheet-table tbody tr:hover td.cell-warn {
+      background: var(--warn-bg);
+    }
+
+    td.cell-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-weight: 600;
+    }
+
+    .sheet-table tbody tr:hover td.cell-err {
+      background: var(--err-bg);
+    }
+
+    td.align-right {
+      text-align: right;
+    }
+
+    .cell-inline-tag {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 8px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid currentColor;
+      opacity: 0.9;
+    }
+
+    .leading-zero {
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 2px;
+    }
+
+    .grid-footer-bar {
+      padding: 10px 16px;
+      background: var(--bg-canvas);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    /* Compare Corrections View */
+    .compare-container {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .compare-card {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .compare-category {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+    }
+
+    .compare-coord {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .compare-diff-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .diff-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+
+    .diff-line.is-before {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    .diff-line.is-after {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .diff-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      min-width: 50px;
+    }
+
+    .diff-val {
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .compare-note {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    /* Floating Per-Column Rule Selector Popover */
+    .col-popover {
+      position: fixed;
+      z-index: 60;
+      width: 265px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: var(--shadow-pop);
+    }
+
+    .col-popover-title {
+      padding: 6px 8px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
+    }
+
+    .col-pop-option {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .col-pop-option:hover {
+      background: var(--bg-well);
+    }
+
+    .col-pop-option.is-selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .col-pop-opt-label {
+      font-size: 13px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .col-pop-opt-desc {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Sticky / Anchored Primary Export Bar */
+    .export-bar {
+      position: sticky;
+      bottom: 12px;
+      z-index: 20;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .export-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .export-summary-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .export-status-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .export-status-icon.is-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .export-status-icon.is-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .export-summary-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .export-summary-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin: 2px 0 0;
+    }
+
+    .btn-primary-export {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary-export:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .export-toast {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-size: 13.5px;
+      flex-wrap: wrap;
+    }
+
+    .btn-toast-close {
+      border: 1px solid var(--ok-border);
+      background: var(--bg-card);
+      color: var(--ok-text);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Subtle Collapsible Footer Note */
+    .footer-note-wrap {
+      margin-top: 24px;
+      padding-top: 12px;
+    }
+
+    .footer-details {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    .footer- workspace-active .footer-details {
+      max-width: 100%;
+    }
+
+    .footer-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .footer-details summary::after {
+      content: "+";
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    .footer-details[open] summary::after {
+      content: "−";
+    }
+
+    .footer-note-content {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      line-height: 1.45;
+    }
+
+    .footer-note-item strong {
+      color: var(--ink-primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Responsive Reflow */
+    @media (max-width: 860px) {
+      .samples-grid {
+        grid-template-columns: 1fr;
+      }
+      .compare-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell {
+        padding: 0 14px 40px;
+      }
+      .intro-heading {
+        font-size: 20px;
+      }
+      .dropzone-target {
+        padding: 26px 16px;
+      }
+      .callout-controls {
+        padding-left: 0;
+      }
+      .export-main-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-primary-export {
+        width: 100%;
+      }
+      .fail-closed-banner {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fail-Closed Runtime Error Surface -->
+  <div id="runtimeErrorBanner" class="runtime-error-banner" role="alert" hidden></div>
+
+  <script>
+    (function setupFailClosedErrorGuard() {
+      function showRuntimeError(msg) {
+        var el = document.getElementById('runtimeErrorBanner');
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = 'Erro inesperado ao iniciar a interface local: ' + msg;
+      }
+      window.addEventListener('error', function (ev) {
+        showRuntimeError(ev && ev.message ? ev.message : 'Falha de execução no navegador.');
+      });
+      window.addEventListener('unhandledrejection', function (ev) {
+        var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promessa rejeitada.';
+        showRuntimeError(reason);
+      });
+    })();
+  </script>
+
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-cluster">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="3" width="15" height="14" rx="2"></rect>
+            <line x1="2.5" y1="8" x2="17.5" y2="8"></line>
+            <line x1="8" y1="8" x2="8" y2="17"></line>
+            <polyline points="10.8 12.6 12.4 14.2 15.3 11"></polyline>
+          </svg>
+        </span>
+        <h1 class="brand-title">Corretor de Planilhas para o Excel</h1>
+        <span class="offline-badge mono" title="Processamento 100% local sem internet">
+          <span class="offline-dot" aria-hidden="true"></span>
+          100% Offline
+        </span>
+      </div>
+
+      <div class="theme-switcher" role="group" aria-label="Tema de cores">
+        <button type="button" class="theme-btn" data-theme-opt="light" aria-pressed="true">Claro</button>
+        <button type="button" class="theme-btn" data-theme-opt="dark" aria-pressed="false">Escuro</button>
+        <button type="button" class="theme-btn" data-theme-opt="system" aria-pressed="false">Sistema</button>
+      </div>
+    </header>
+
+    <main id="mainContent">
+      <!-- STATE 1: Arrival / Empty Dropzone -->
+      <section id="arrivalView" class="arrival-container" aria-labelledby="introHeading">
+        <h2 id="introHeading" class="intro-heading">
+          Abra planilhas exportadas no Excel sem quebrar acentos, colunas ou zeros à esquerda
+        </h2>
+        <p class="intro-subtitle">
+          Restaura palavras como <span class="mono">AÃ§Ã£o → Ação</span>, separa colunas automaticamente e protege <span class="mono">CNPJ</span>, <span class="mono">CPF</span>, <span class="mono">CEP</span> e chaves de <span class="mono">NF-e</span> contra <span class="mono">3,52E+43</span>.
+        </p>
+
+        <!-- Fail-Closed File Read Error Banner -->
+        <div id="fileErrorBanner" class="fail-closed-banner" role="alert" hidden>
+          <div class="fail-closed-body">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true">
+              <circle cx="10" cy="10" r="8"></circle>
+              <line x1="10" y1="6" x2="10" y2="10.5"></line>
+              <circle cx="10" cy="13.8" r="0.7" fill="currentColor"></circle>
+            </svg>
+            <div>
+              <p id="fileErrorTitle" class="fail-closed-title"></p>
+              <p id="fileErrorDesc" class="fail-closed-desc"></p>
+            </div>
+          </div>
+          <button type="button" id="btnDismissFileError" class="btn-err-reset">Escolher outro arquivo</button>
+        </div>
+
+        <!-- Dropzone -->
+        <div class="dropzone-card">
+          <input
+            type="file"
+            id="fileInput"
+            class="sr-only"
+            accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values"
+          />
+          <div
+            id="dropzoneTarget"
+            class="dropzone-target"
+            role="button"
+            tabindex="0"
+            aria-describedby="dropzoneHint privacyAssurance"
+          >
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <polyline points="9 15 12 12 15 15"></polyline>
+              </svg>
+            </span>
+            <p class="dropzone-main-text">Arraste sua planilha exportada aqui ou clique para escolher</p>
+            <p id="dropzoneHint" class="dropzone-hint">Aceita arquivos .csv, .txt e .tsv exportados de sistemas, bancos e lojas</p>
+            <span id="privacyAssurance" class="privacy-pill">
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="9" width="12" height="8" rx="2"></rect>
+                <path d="M7 9V6a3 3 0 0 1 6 0v3"></path>
+              </svg>
+              100% no seu computador — nenhum dado é enviado para a internet
+            </span>
+          </div>
+        </div>
+
+        <!-- Three Realistic Brazilian Demo Scenarios -->
+        <div class="samples-section">
+          <p class="samples-heading">Ou clique em um exemplo real para testar agora:</p>
+          <div class="samples-grid">
+            <button type="button" class="sample-btn" data-sample="broken-sales">
+              <span class="sample-btn-label">Testar: Vendas quebradas (acentos + CNPJ + NF-e)</span>
+              <span class="sample-btn-meta">Corrige AÃ§Ã£o, ignora topo do ERP e trava zeros e 44 dígitos</span>
+            </button>
+            <button type="button" class="sample-btn" data-sample="ambiguous-dates">
+              <span class="sample-btn-label">Testar: Planilha com dúvidas (datas e separador)</span>
+              <span class="sample-btn-meta">Empate entre vírgula e ponto e vírgula, datas 05/06 e =SUM(...)</span>
+            </button>
+            <button type="button" class="sample-btn" data-sample="already-truncated">
+              <span class="sample-btn-label">Testar: Arquivo já salvo errado (3,52E+43)</span>
+              <span class="sample-btn-meta">Alerta honesto quando dígitos já foram apagados na origem</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATE 2: Smooth Local File-Loading Feedback -->
+      <section id="loadingView" class="loading-card" aria-live="polite" hidden>
+        <p class="loading-title">Analisando planilha no seu computador…</p>
+        <p id="loadingFileName" class="loading-sub mono"></p>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-bar"></div>
+        </div>
+      </section>
+
+      <!-- STATE 3: Diagnosis & Interactive Before/After Workspace -->
+      <section id="workspaceView" class="workspace" hidden>
+        <!-- Compact Diagnosis Summary Bar -->
+        <div class="diagnosis-card" aria-live="polite">
+          <div class="diagnosis-top">
+            <div class="file-identity">
+              <span class="file-icon-box" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="2.5" width="14" height="15" rx="2"></rect>
+                  <line x1="3" y1="7.5" x2="17" y2="7.5"></line>
+                  <line x1="8" y1="7.5" x2="8" y2="17.5"></line>
+                </svg>
+              </span>
+              <div>
+                <div id="activeFileName" class="file-name mono"></div>
+                <div id="activeFileMeta" class="file-meta"></div>
+              </div>
+            </div>
+
+            <div class="diagnosis-actions">
+              <button
+                type="button"
+                id="btnToggleManual"
+                class="btn-secondary"
+                aria-expanded="false"
+                aria-controls="manualAdjustmentsPanel"
+              >
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="6" x2="16" y2="6"></line>
+                  <line x1="4" y1="14" x2="16" y2="14"></line>
+                  <circle cx="8" cy="6" r="2" fill="var(--bg-card)"></circle>
+                  <circle cx="13" cy="14" r="2" fill="var(--bg-card)"></circle>
+                </svg>
+                <span>Ajustes manuais</span>
+              </button>
+
+              <button type="button" id="btnSwitchFile" class="btn-secondary">
+                Trocar arquivo
+              </button>
+            </div>
+          </div>
+
+          <div id="diagnosisPills" class="diagnosis-pills"></div>
+        </div>
+
+        <!-- Fail-Honest Ambiguity & Warning Strip (Rendered only when needed) -->
+        <div id="warningsStrip" class="warnings-strip" hidden></div>
+
+        <!-- Collapsible Manual Adjustments Panel -->
+        <div id="manualAdjustmentsPanel" class="manual-panel" hidden>
+          <div class="manual-panel-head">
+            <h3 class="manual-panel-title">Ajustes manuais da leitura</h3>
+            <button type="button" id="btnResetAuto" class="btn-link-reset" hidden>
+              Voltar para detecção automática
+            </button>
+          </div>
+
+          <div class="manual-grid">
+            <!-- Delimiter -->
+            <div class="control-box">
+              <label class="control-label" for="selectDelimiter">Separador de colunas</label>
+              <select id="selectDelimiter" class="control-select">
+                <option value=";">Ponto e vírgula (;)</option>
+                <option value=",">Vírgula (,)</option>
+                <option value="&#9;">Tabulação</option>
+                <option value="|">Barra vertical (|)</option>
+              </select>
+              <span id="delimiterAutoHint" class="control-hint"></span>
+            </div>
+
+            <!-- Encoding & Double-accent repair -->
+            <div class="control-box">
+              <label class="control-label" for="selectEncoding">Leitura de acentos (codificação)</label>
+              <select id="selectEncoding" class="control-select">
+                <option value="auto">Automático</option>
+                <option value="utf-8">UTF-8</option>
+                <option value="windows-1252">Windows-1252</option>
+                <option value="utf-16">UTF-16</option>
+              </select>
+              <label class="checkbox-row">
+                <input type="checkbox" id="checkDoubleAccent" checked />
+                <span>Restaurar acentos duplicados</span>
+              </label>
+              <div id="accentLiveDiff" class="live-diff-pill mono"></div>
+            </div>
+
+            <!-- Header row stepper & No-header toggle -->
+            <div class="control-box">
+              <label class="control-label" for="inputHeaderRow">Linha do cabeçalho</label>
+              <div class="stepper-row">
+                <div class="stepper-group">
+                  <button type="button" id="btnHeaderMinus" class="stepper-btn" aria-label="Diminuir linha do cabeçalho">−</button>
+                  <input type="number" id="inputHeaderRow" class="stepper-input mono" min="1" max="50" value="1" />
+                  <button type="button" id="btnHeaderPlus" class="stepper-btn" aria-label="Aumentar linha do cabeçalho">+</button>
+                </div>
+                <span id="headerSkippedNote" class="control-hint"></span>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="checkNoHeader" />
+                <span>Arquivo sem cabeçalho</span>
+              </label>
+            </div>
+
+            <!-- Ambiguous Date Order & Formula Safety -->
+            <div class="control-box">
+              <label class="control-label" for="selectDateOrder">Ordem de datas ambíguas</label>
+              <select id="selectDateOrder" class="control-select">
+                <option value="text-safe">Manter como texto (seguro)</option>
+                <option value="dmy">Dia/Mês/Ano (BR)</option>
+                <option value="mdy">Mês/Dia/Ano (EUA)</option>
+              </select>
+              <label class="checkbox-row" style="margin-top:2px;">
+                <input type="checkbox" id="checkFormulaSafe" checked />
+                <span>Travar textos iniciados por <code class="mono">=</code>, <code class="mono">+</code>, <code class="mono">-</code> ou <code class="mono">@</code></span>
+              </label>
+              <span class="control-hint">Mantém valores negativos (<span class="mono">-120,50</span>) e telefones (<span class="mono">+55...</span>) intactos.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Visual Proof Switcher & Interactive Preview Grid -->
+        <div class="proof-card">
+          <div class="proof-toolbar">
+            <div class="view-switcher" role="tablist" aria-label="Modo de visualização da planilha">
+              <button
+                type="button"
+                class="view-tab"
+                role="tab"
+                id="tabAfter"
+                data-view="after"
+                aria-selected="true"
+              >
+                Depois (pronta para o Excel)
+              </button>
+              <button
+                type="button"
+                class="view-tab"
+                role="tab"
+                id="tabBefore"
+                data-view="before"
+                aria-selected="false"
+              >
+                Antes (como o Excel quebrava)
+              </button>
+              <button
+                type="button"
+                class="view-tab"
+                role="tab"
+                id="tabCompare"
+                data-view="compare"
+                aria-selected="false"
+              >
+                <span>Comparar correções</span>
+                <span id="compareCountBadge" class="tab-count mono">0</span>
+              </button>
+            </div>
+
+            <div id="gridLegend" class="legend-cluster" aria-label="Legenda de cores">
+              <span class="legend-item"><span class="legend-swatch swatch-ok"></span>Acento/formato corrigido</span>
+              <span class="legend-item"><span class="legend-swatch swatch-lock"></span>Zeros e dígitos protegidos</span>
+              <span class="legend-item"><span class="legend-swatch swatch-warn"></span>Atenção</span>
+            </div>
+          </div>
+
+          <div id="afterHintBar" class="after-hint-bar">
+            <span>Clique no selo abaixo do nome de qualquer coluna para alterar a regra de proteção.</span>
+            <span id="columnLockedSummary" class="mono"></span>
+          </div>
+
+          <div id="beforeContextBar" class="before-context-bar" hidden>
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true">
+              <path d="M10 3L2 17h16L10 3z"></path>
+              <line x1="10" y1="8.5" x2="10" y2="12.5"></line>
+              <circle cx="10" cy="14.8" r="0.6" fill="currentColor"></circle>
+            </svg>
+            <span id="beforeContextText"></span>
+          </div>
+
+          <!-- Table Scroll Container ("Depois" and "Antes") -->
+          <div id="gridScrollContainer" class="grid-scroll-container" tabindex="0" aria-label="Pré-visualização da planilha">
+            <table id="sheetTable" class="sheet-table"></table>
+          </div>
+
+          <div id="gridFooterBar" class="grid-footer-bar">
+            <span id="gridRowCounter"></span>
+            <button type="button" id="btnToggleAllRows" class="btn-secondary" style="padding:4px 10px;font-size:12.5px;"></button>
+          </div>
+
+          <!-- "Comparar correções" Side-by-Side Cards -->
+          <div id="compareContainer" class="compare-container" hidden></div>
+        </div>
+
+        <!-- Sticky / Anchored Primary Export Bar -->
+        <div class="export-bar">
+          <div id="exportToast" class="export-toast" role="status" aria-live="polite" hidden>
+            <span id="exportToastText"></span>
+            <button type="button" id="btnCloseToast" class="btn-toast-close">Fechar aviso</button>
+          </div>
+
+          <div class="export-main-row">
+            <div class="export-summary-cluster">
+              <span id="exportStatusIcon" class="export-status-icon" aria-hidden="true"></span>
+              <div>
+                <p id="exportSummaryTitle" class="export-summary-title"></p>
+                <p id="exportSummarySub" class="export-summary-sub"></p>
+              </div>
+            </div>
+
+            <button type="button" id="btnExportXlsx" class="btn-primary-export">
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3v10"></path>
+                <polyline points="6 9.5 10 13.5 14 9.5"></polyline>
+                <path d="M3.5 15.5v1a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-1"></path>
+              </svg>
+              <span>Baixar planilha corrigida (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Subtle Collapsible Footer Note -->
+    <footer class="footer-note-wrap">
+      <details class="footer-details">
+        <summary>Importante sobre arquivos originais e limites do Excel</summary>
+        <div class="footer-note-content">
+          <div class="footer-note-item">
+            <strong>Use sempre o arquivo original exportado</strong>
+            Se o arquivo já foi aberto com duplo clique no Excel e salvo por cima, zeros à esquerda e chaves que viraram <span class="mono">3,52E+43</span> foram apagados naquele arquivo. Exporte novamente do sistema ou banco antes de corrigir aqui.
+          </div>
+          <div class="footer-note-item">
+            <strong>Limite máximo do Excel</strong>
+            Cada aba do Excel comporta até <span class="mono">1.048.576</span> linhas e <span class="mono">16.384</span> colunas. Relatórios acima desse limite devem ser exportados em períodos menores na origem.
+          </div>
+          <div class="footer-note-item">
+            <strong>Privacidade garantida no navegador</strong>
+            Toda a leitura, diagnóstico e montagem do arquivo <span class="mono">.xlsx</span> ocorrem localmente na memória do seu computador, sem nenhum envio externo.
+          </div>
+        </div>
+      </details>
+    </footer>
+  </div>
+
+  <!-- Floating Column Protection Popover -->
+  <div id="colRulePopover" class="col-popover" role="dialog" aria-label="Regra de proteção da coluna" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. THEME POLARITY (Light default + Dark + System with OS sync)
+         ===================================================================== */
+      var STORAGE_THEME_KEY = 'br_sheet_fixer_theme';
+      var osDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      var currentThemePref = 'light';
+
+      function readSavedTheme() {
+        try {
+          var v = localStorage.getItem(STORAGE_THEME_KEY);
+          if (v === 'light' || v === 'dark' || v === 'system') return v;
+        } catch (e) {}
+        return 'light';
+      }
+
+      function saveTheme(pref) {
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, pref);
+        } catch (e) {}
+      }
+
+      function applyTheme(pref) {
+        currentThemePref = pref;
+        var resolved = pref;
+        if (pref === 'system') {
+          resolved = (osDarkQuery && osDarkQuery.matches) ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+        var btns = document.querySelectorAll('.theme-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var isMatch = btns[i].getAttribute('data-theme-opt') === pref;
+          btns[i].setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        }
+      }
+
+      currentThemePref = readSavedTheme();
+      applyTheme(currentThemePref);
+
+      if (osDarkQuery) {
+        var onOsChange = function () {
+          if (currentThemePref === 'system') applyTheme('system');
+        };
+        if (osDarkQuery.addEventListener) osDarkQuery.addEventListener('change', onOsChange);
+        else if (osDarkQuery.addListener) osDarkQuery.addListener(onOsChange);
+      }
+
+      var themeBtns = document.querySelectorAll('.theme-btn');
+      for (var tb = 0; tb < themeBtns.length; tb++) {
+        themeBtns[tb].addEventListener('click', function () {
+          var chosen = this.getAttribute('data-theme-opt');
+          saveTheme(chosen);
+          applyTheme(chosen);
+        });
+      }
+
+      /* =====================================================================
+         2. REALISTIC BRAZILIAN DEMO DATASETS (Inline Raw Exported Payloads)
+         ===================================================================== */
+      function buildBrokenSalesSample() {
+        var lines = [
+          'RELAT\u00C3\u201CRIO DE FATURAMENTO E NOTAS FISCAIS - ERP GEST\u00C3\u0192O COMERCIAL;;;;;;',
+          'Emitido em: 28/03/2026 17:42 | Unidade: Matriz S\u00C3\u00A3o Paulo - Fechamento Mensal;;;;;;',
+          'Data;Descri\u00C3\u00A7\u00C3\u00A3o;CNPJ;CPF;CEP;Chave NF-e;Valor (R$)'
+        ];
+
+        var templates = [
+          ['14/03/2026', 'A\u00C3\u00A7\u00C3\u00A3o', '04123456000189', '08945612301', '01310930', '35261204123456000189550010000482911004829115', 'R$ 1.249,90'],
+          ['14/03/2026', 'Devolu\u00C3\u00A7\u00C3\u00A3o — S\u00C3\u00A3o Paulo', '04123456000189', '03419876509', '04538132', '35261204123456000189550010000482921004829210', '-120,50'],
+          ['15/03/2026', 'Manuten\u00C3\u00A7\u00C3\u00A3o Fiscal — S\u00C3\u00A3o Bernardo/SP', '01876543000122', '01782345690', '09750000', '35261201876543000122550010000482931004829316', 'R$ 3.480,00'],
+          ['16/03/2026', 'Reposi\u00C3\u00A7\u00C3\u00A3o Eletr\u00C3\u00B4nicos — Ribeir\u00C3\u00A3o Preto', '07392811000108', '05291038477', '06454000', '35261207392811000108550010000482941004829411', 'R$ 890,40'],
+          ['17/03/2026', 'Servi\u00C3\u00A7o Cont\u00C3\u00A1bil — Florian\u00C3\u00B3polis/SC', '00918273000166', '06123984512', '01415001', '42261200918273000166550010000482951004829517', 'R$ 2.150,00'],
+          ['18/03/2026', 'Expedi\u00C3\u00A7\u00C3\u00A3o Pe\u00C3\u00A7as — S\u00C3\u00A3o Caetano do Sul', '05432198000145', '09384756104', '09520010', '35261205432198000145550010000482961004829612', 'R$ 645,75'],
+          ['19/03/2026', 'Estorno de Opera\u00C3\u00A7\u00C3\u00A3o — S\u00C3\u00A3o Paulo', '04123456000189', '02837465198', '01311200', '35261204123456000189550010000482971004829718', '-85,00'],
+          ['20/03/2026', 'Automa\u00C3\u00A7\u00C3\u00A3o Comercial — Jo\u00C3\u00A3o Pessoa/PB', '08273645000191', '07465839201', '05409002', '25261208273645000191550010000482981004829813', 'R$ 4.920,30']
+        ];
+
+        for (var i = 0; i < 128; i++) {
+          var t = templates[i % templates.length];
+          var day = 13 + (i % 18);
+          var dateStr = (day < 10 ? '0' + day : String(day)) + '/03/2026';
+          var nfe = i === 0
+            ? t[5]
+            : t[5].slice(0, 30) + String(48291 + i).padStart(5, '0') + t[5].slice(35, 40) + String(1000 + i).slice(-4);
+          lines.push([i < 8 ? t[0] : dateStr, t[1], t[2], t[3], t[4], nfe, t[6]].join(';'));
+        }
+        return new TextEncoder().encode(lines.join('\r\n'));
+      }
+
+      function buildAmbiguousSample() {
+        var lines = [
+          'Data Lancamento,Cliente,Escopo; Detalhes,Telefone,Observacao Interna,Valor',
+          '05/06/2026,Clinica Santa Helena,Mensalidade; Suporte; Filial 1,+55 11 99999-0000,=SUM(F2:F5) conferir ajuste,-120,50'.replace(',-120,50', ',"-120,50"'),
+          '03/04/2026, Metalurgica Vale Sul,Licenca; Modulo Fiscal; Lote 2,+55 21 98844-1122,Liberado para faturamento,"1.480,00"',
+          '08/11/2026,Padaria Pao Dourado,Manutencao; Troca leitor; Urgente,+55 31 99712-3344,@financeiro validar desconto,"390,00"',
+          '01/05/2026,Transportadora Rota BR,Integracao; CTe; Manifesto,+55 41 99120-7788,+ajuste manual autorizado,"-45,90"',
+          '10/12/2026,papelaria Central Ltda,Renovacao; Pacote Anual; Matriz,+55 51 98450-9090,Parcela unica confirmada,"2.190,00"',
+          '02/09/2026,Studio Arquitetura SP,Treinamento; Equipe; Remoto,+55 11 97654-3210,Concluido sem pendencia,"760,00"',
+          '07/08/2026,Distribuidora Norte,Consultoria; Estoque; Filial 3,+55 85 99321-4567,=SUM(120+80) revisar nota,"-200,00"',
+          '04/10/2026,Farmacia Vida Nova,Suporte; Impressora; Balcao,+55 71 98765-1020,Atendimento finalizado,"310,25"',
+          '06/07/2026,Oficina Torque Diesel,Implantacao; Cadastro; Pecas,+55 19 99234-5678,Aguardando retorno,"950,00"',
+          '09/11/2026,Comercio Boa Vista,Mensalidade; PDV; Caixa 02,+55 62 98111-2233,Boleto liquidado,"420,00"',
+          '11/12/2026,otica Visao Clara,estorno; Taxa duplicada; Cartao,+55 48 99654-8899,Credito aplicado na fatura,"-64,80"',
+          '12/06/2026,Mercadinho Sao Jorge,Atualizacao; Certificado; NFe,+55 81 99444-5566,Renovado por 12 meses,"285,00"'
+        ];
+        // Clean capitalization on two names
+        lines[2] = lines[2].replace('03/04/2026, Metalurgica', '03/04/2026,Metalurgica');
+        lines[5] = lines[5].replace('papelaria', 'Papelaria');
+        lines[11] = lines[11].replace('otica', 'Otica').replace('estorno', 'Estorno');
+        return new TextEncoder().encode(lines.join('\r\n'));
+      }
+
+      function buildAlreadyTruncatedSample() {
+        var lines = [
+          'Data;Cliente;CNPJ;CEP;Chave NF-e;Valor',
+          '18/03/2026;Comercial Paulista Ltda;4,12E+12;1310930;3,52E+43;1249,9',
+          '18/03/2026;Distribuidora ABC S/A;1,88E+12;9750000;3,52E+43;3480',
+          '19/03/2026;Eletro Peças Interior;7,39E+12;6454000;3,52E+43;890,4',
+          '20/03/2026;Serviços Contábeis Sul;9,18E+11;1415001;4,23E+43;2150',
+          '21/03/2026;Auto Peças São Caetano;5,43E+12;9520010;3,52E+43;645,75',
+          '22/03/2026;Papelaria Avenida;4,12E+12;1311200;3,52E+43;-85',
+          '23/03/2026;Tecnologia Litoral;8,27E+12;5409002;2,53E+43;4920,3',
+          '24/03/2026;Logística Campinas;3,19E+12;1301005;3,52E+43;1740,5'
+        ];
+        return new TextEncoder().encode(lines.join('\r\n'));
+      }
+
+      var DEMO_SCENARIOS = {
+        'broken-sales': {
+          fileName: 'relatorio_vendas_erp_mar2026.csv',
+          buildBytes: buildBrokenSalesSample
+        },
+        'ambiguous-dates': {
+          fileName: 'conciliacao_parceiros_duvidas.csv',
+          buildBytes: buildAmbiguousSample
+        },
+        'already-truncated': {
+          fileName: 'notas_salvas_no_excel_errado.csv',
+          buildBytes: buildAlreadyTruncatedSample
+        }
+      };
+
+      /* =====================================================================
+         3. ENCODING, DOUBLE-ACCENT REPAIR & CSV PARSING ENGINE
+         ===================================================================== */
+      var CP1252_EXTRA_TO_BYTE = {
+        0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85,
+        0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A,
+        0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+        0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+        0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C,
+        0x017E: 0x9E, 0x0178: 0x9F
+      };
+
+      var BYTE_TO_CP1252_CHAR = (function () {
+        var map = new Array(256);
+        for (var i = 0; i < 256; i++) map[i] = String.fromCharCode(i);
+        var codes = Object.keys(CP1252_EXTRA_TO_BYTE);
+        for (var k = 0; k < codes.length; k++) {
+          var uni = Number(codes[k]);
+          var b = CP1252_EXTRA_TO_BYTE[uni];
+          map[b] = String.fromCharCode(uni);
+        }
+        return map;
+      })();
+
+      function decodeWindows1252(bytes) {
+        try {
+          return new TextDecoder('windows-1252').decode(bytes);
+        } catch (e) {
+          var out = '';
+          for (var i = 0; i < bytes.length; i++) out += BYTE_TO_CP1252_CHAR[bytes[i]];
+          return out;
+        }
+      }
+
+      function charToCp1252Byte(ch) {
+        var code = ch.charCodeAt(0);
+        if (code <= 0xFF) return code;
+        return CP1252_EXTRA_TO_BYTE[code] !== undefined ? CP1252_EXTRA_TO_BYTE[code] : -1;
+      }
+
+      var DOUBLE_ACCENT_PAIR_RE = /[\u00C2\u00C3][\u0080-\u00FF\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178]/g;
+
+      function countDoubleAccents(text) {
+        var m = text.match(DOUBLE_ACCENT_PAIR_RE);
+        return m ? m.length : 0;
+      }
+
+      function repairDoubleAccentsInString(str) {
+        if (!str || !DOUBLE_ACCENT_PAIR_RE.test(str)) return str;
+        DOUBLE_ACCENT_PAIR_RE.lastIndex = 0;
+        var fatalUtf8 = new TextDecoder('utf-8', { fatal: true });
+        return str.replace(
+          /(?:[\u00C2\u00C3][\u0080-\u00FF\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178])+/g,
+          function (seq) {
+            var buf = new Uint8Array(seq.length);
+            for (var i = 0; i < seq.length; i++) {
+              var b = charToCp1252Byte(seq.charAt(i));
+              if (b < 0) return seq;
+              buf[i] = b;
+            }
+            try {
+              return fatalUtf8.decode(buf);
+            } catch (e) {
+              return seq;
+            }
+          }
+        );
+      }
+
+      function inspectBinaryOrEmpty(bytes, fileName) {
+        if (!bytes || bytes.length === 0) {
+          return {
+            title: 'O arquivo selecionado está vazio',
+            message: 'O arquivo "' + fileName + '" não contém nenhum dado (0 bytes). Verifique se a exportação foi concluída no seu sistema antes de tentar novamente.'
+          };
+        }
+        // Check PDF (%PDF), PNG (\x89PNG), JPEG (\xFF\xD8\xFF), ZIP/XLSX (PK\x03\x04), GIF (GIF8)
+        if (bytes.length >= 4) {
+          if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+            return {
+              title: 'Este arquivo é um documento PDF, e não uma planilha em texto',
+              message: 'Não é possível ler "' + fileName + '" como planilha exportada. Volte ao sistema, banco ou portal e escolha exportar em formato .csv ou .txt.'
+            };
+          }
+          if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) {
+            return {
+              title: 'Este arquivo é uma imagem (PNG)',
+              message: 'O arquivo "' + fileName + '" é uma imagem e não contém células de planilha. Escolha um arquivo .csv, .txt ou .tsv exportado.'
+            };
+          }
+          if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) {
+            return {
+              title: 'Este arquivo é uma imagem (JPEG)',
+              message: 'O arquivo "' + fileName + '" é uma foto/imagem. Selecione o relatório original exportado em formato .csv, .txt ou .tsv.'
+            };
+          }
+          if (bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04) {
+            var isExcelExt = /\.(xlsx|xlsm|ods)$/i.test(fileName);
+            return {
+              title: isExcelExt
+                ? 'Este arquivo já está em formato fechado (.xlsx) ou compactado'
+                : 'Arquivo compactado (ZIP) ou binário não suportado',
+              message: isExcelExt
+                ? 'Para recuperar zeros à esquerda e acentos, carregue o arquivo original exportado pelo sistema (.csv, .txt ou .tsv) antes de salvá-lo no Excel.'
+                : 'Descompacte o arquivo primeiro e selecione a planilha exportada (.csv, .txt ou .tsv) que está dentro dele.'
+            };
+          }
+        }
+        // Check UTF-16 BOM
+        var hasUtf16Bom = bytes.length >= 2 && (
+          (bytes[0] === 0xFF && bytes[1] === 0xFE) ||
+          (bytes[0] === 0xFE && bytes[1] === 0xFF)
+        );
+        if (!hasUtf16Bom) {
+          var sampleLen = Math.min(bytes.length, 2048);
+          var nullCount = 0;
+          var weirdControlCount = 0;
+          for (var i = 0; i < sampleLen; i++) {
+            var b = bytes[i];
+            if (b === 0) nullCount++;
+            else if (b < 9 || (b > 13 && b < 32 && b !== 27)) weirdControlCount++;
+          }
+          // Check if alternating null bytes (UTF-16 without BOM)
+          var looksUtf16NoBom = nullCount > sampleLen * 0.22 && weirdControlCount < sampleLen * 0.03;
+          if (!looksUtf16NoBom && (nullCount > 2 || weirdControlCount > sampleLen * 0.08)) {
+            return {
+              title: 'Formato de arquivo binário não reconhecido',
+              message: 'O arquivo "' + fileName + '" não parece ser uma planilha de texto (.csv, .txt ou .tsv). Exporte novamente a planilha no sistema de origem.'
+            };
+          }
+        }
+        return null;
+      }
+
+      function decodeRawBytes(bytes, encodingOverride) {
+        var detected = 'UTF-8';
+        var hasUtf16LE = bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE;
+        var hasUtf16BE = bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF;
+
+        if (encodingOverride === 'utf-16' || (encodingOverride === 'auto' && (hasUtf16LE || hasUtf16BE))) {
+          detected = 'UTF-16';
+          try {
+            var decLabel = hasUtf16BE ? 'utf-16be' : 'utf-16le';
+            return { text: new TextDecoder(decLabel).decode(bytes), detectedEncoding: detected };
+          } catch (e) {
+            return { text: decodeWindows1252(bytes), detectedEncoding: detected };
+          }
+        }
+
+        if (encodingOverride === 'windows-1252') {
+          return { text: decodeWindows1252(bytes), detectedEncoding: 'Windows-1252' };
+        }
+
+        if (encodingOverride === 'utf-8') {
+          return { text: new TextDecoder('utf-8').decode(bytes), detectedEncoding: 'UTF-8' };
+        }
+
+        // Auto between UTF-8 and Windows-1252
+        try {
+          var strictText = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          return { text: strictText, detectedEncoding: 'UTF-8' };
+        } catch (e) {
+          return { text: decodeWindows1252(bytes), detectedEncoding: 'Windows-1252' };
+        }
+      }
+
+      function splitTextLines(text) {
+        var cleaned = text.replace(/^\uFEFF/, '');
+        var rawLines = [];
+        var cur = '';
+        var inQuotes = false;
+        for (var i = 0; i < cleaned.length; i++) {
+          var ch = cleaned.charAt(i);
+          if (ch === '"') {
+            if (inQuotes && cleaned.charAt(i + 1) === '"') {
+              cur += '""';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+              cur += ch;
+            }
+          } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+            if (ch === '\r' && cleaned.charAt(i + 1) === '\n') i++;
+            if (cur.trim().length > 0) rawLines.push(cur);
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.trim().length > 0) rawLines.push(cur);
+        return rawLines;
+      }
+
+      function parseDelimitedLine(line, delimiter) {
+        var cells = [];
+        var cur = '';
+        var inQuotes = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line.charAt(i);
+          if (ch === '"') {
+            if (inQuotes && line.charAt(i + 1) === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delimiter && !inQuotes) {
+            cells.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        cells.push(cur.trim());
+        return cells;
+      }
+
+      function detectDelimiterAndAmbiguity(lines) {
+        var candidates = [';', ',', '\t', '|'];
+        var sample = lines.slice(0, Math.min(lines.length, 30));
+        var scores = [];
+
+        for (var c = 0; c < candidates.length; c++) {
+          var delim = candidates[c];
+          var counts = {};
+          var rowsWithMulti = 0;
+          var totalColsSum = 0;
+
+          for (var r = 0; r < sample.length; r++) {
+            var cols = parseDelimitedLine(sample[r], delim).length;
+            if (cols > 1) {
+              rowsWithMulti++;
+              counts[cols] = (counts[cols] || 0) + 1;
+              totalColsSum += cols;
+            }
+          }
+
+          var modalCols = 1;
+          var modalFreq = 0;
+          var colKeys = Object.keys(counts);
+          for (var k = 0; k < colKeys.length; k++) {
+            var ck = Number(colKeys[k]);
+            if (counts[ck] > modalFreq) {
+              modalFreq = counts[ck];
+              modalCols = ck;
+            }
+          }
+
+          var consistency = sample.length > 0 ? modalFreq / sample.length : 0;
+          var score = rowsWithMulti === 0 ? 0 : (modalFreq * 10) + (modalCols * 1.5) + (consistency * 8);
+          scores.push({
+            delim: delim,
+            score: score,
+            modalCols: modalCols,
+            modalFreq: modalFreq,
+            rowsWithMulti: rowsWithMulti,
+            avgCols: sample.length ? totalColsSum / sample.length : 1
+          });
+        }
+
+        scores.sort(function (a, b) { return b.score - a.score; });
+        var best = scores[0];
+        var second = scores[1];
+        var detected = best.rowsWithMulti > 0 ? best.delim : ';';
+
+        // Close tie when runner-up also splits >= 70% of rows into >= 3 columns
+        var isTie = false;
+        var tieRunnerUp = null;
+        if (best.rowsWithMulti > 0 && second && second.rowsWithMulti >= sample.length * 0.7 && second.modalCols >= 3) {
+          isTie = true;
+          tieRunnerUp = second.delim;
+        }
+
+        return {
+          detected: detected,
+          isAmbiguousTie: isTie,
+          runnerUp: tieRunnerUp
+        };
+      }
+
+      function detectHeaderRowIndex(parsedRows) {
+        if (parsedRows.length <= 1) return 1;
+        // Compute modal non-empty cell count on rows 2..min(25)
+        var nonEmptyCounts = parsedRows.map(function (row) {
+          var n = 0;
+          for (var i = 0; i < row.length; i++) {
+            if (row[i] && row[i].trim().length > 0) n++;
+          }
+          return n;
+        });
+
+        var freq = {};
+        var maxF = 0;
+        var modalNonEmpty = nonEmptyCounts[0] || 1;
+        var limit = Math.min(nonEmptyCounts.length, 30);
+        for (var i = 0; i < limit; i++) {
+          var c = nonEmptyCounts[i];
+          if (c > 0) {
+            freq[c] = (freq[c] || 0) + 1;
+            if (freq[c] >= maxF) {
+              maxF = freq[c];
+              modalNonEmpty = c;
+            }
+          }
+        }
+
+        if (modalNonEmpty <= 2) return 1;
+
+        // Skip leading report banner/metadata rows that have <= 2 populated cells
+        var checkMax = Math.min(parsedRows.length - 1, 12);
+        for (var r = 0; r < checkMax; r++) {
+          if (nonEmptyCounts[r] >= Math.max(3, Math.ceil(modalNonEmpty * 0.65))) {
+            return r + 1; // 1-based
+          }
+        }
+        return 1;
+      }
+
+      /* =====================================================================
+         4. COLUMN TYPE DETECTION, PROTECTION RULES & EXCEL DAMAGE SIMULATOR
+         ===================================================================== */
+      var RE_SCI_TRUNCATED = /^[+-]?\d+[.,]\d+E\+\d{2,}$/i;
+      var RE_NFE_44 = /^\d{44}$/;
+      var RE_CNPJ_14 = /^\d{14}$/;
+      var RE_CPF_11 = /^\d{11}$/;
+      var RE_CEP_8 = /^\d{8}$/;
+      var RE_LEADING_ZERO_INT = /^0\d+$/;
+      var RE_LONG_INT = /^\d{12,}$/;
+      var RE_PHONE = /^\+\d{1,3}[\s()-]*\d[\d\s()-]{6,}$/;
+      var RE_BR_CURRENCY = /^[+-]?\s*(?:R\$\s*)?[+-]?\s*(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,4})?$/;
+      var RE_SLASH_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+
+      function isSafeNegativeOrNumber(val) {
+        if (!val) return false;
+        return RE_BR_CURRENCY.test(val.trim()) || /^[+-]?\d+(?:[.,]\d+)?$/.test(val.trim());
+      }
+
+      function isFormulaPrefixRisk(val) {
+        if (!val) return false;
+        var t = val.trim();
+        var first = t.charAt(0);
+        if (first !== '=' && first !== '+' && first !== '-' && first !== '@') return false;
+        if (RE_PHONE.test(t)) return false;
+        if (isSafeNegativeOrNumber(t)) return false;
+        return true;
+      }
+
+      function classifyColumn(headerName, values) {
+        var hLower = (headerName || '').toLowerCase();
+        var nonEmpty = [];
+        for (var i = 0; i < values.length; i++) {
+          if (values[i] !== undefined && values[i].trim() !== '') nonEmpty.push(values[i].trim());
+        }
+        if (nonEmpty.length === 0) {
+          return { autoKind: 'text', hasAmbiguousDates: false, hasSciTruncated: false };
+        }
+
+        var sample = nonEmpty.slice(0, 40);
+        var nfeCount = 0, cnpjCount = 0, cpfCount = 0, cepCount = 0;
+        var codeCount = 0, currencyCount = 0, dateCount = 0, sciCount = 0;
+        var hasDayOver12 = false, hasMonthOver12 = false, hasDiffDayMonthUnder12 = false;
+
+        for (var s = 0; s < sample.length; s++) {
+          var v = sample[s];
+          if (RE_SCI_TRUNCATED.test(v)) {
+            sciCount++;
+            continue;
+          }
+          if (RE_NFE_44.test(v)) { nfeCount++; continue; }
+          if (RE_CNPJ_14.test(v)) { cnpjCount++; continue; }
+          if (RE_CPF_11.test(v)) { cpfCount++; continue; }
+          if (RE_CEP_8.test(v) && (hLower.indexOf('cep') !== -1 || v.charAt(0) === '0')) { cepCount++; continue; }
+          if (RE_LEADING_ZERO_INT.test(v) || RE_LONG_INT.test(v)) { codeCount++; continue; }
+
+          var dm = v.match(RE_SLASH_DATE);
+          if (dm) {
+            dateCount++;
+            var p1 = parseInt(dm[1], 10);
+            var p2 = parseInt(dm[2], 10);
+            if (p1 > 12 && p2 <= 12) hasDayOver12 = true;
+            else if (p2 > 12 && p1 <= 12) hasMonthOver12 = true;
+            else if (p1 <= 12 && p2 <= 12 && p1 !== p2) hasDiffDayMonthUnder12 = true;
+            continue;
+          }
+
+          if (RE_BR_CURRENCY.test(v) && !/^0\d+$/.test(v)) {
+            currencyCount++;
+          }
+        }
+
+        var totalValid = sample.length;
+        var half = Math.max(1, Math.ceil(totalValid * 0.5));
+
+        if (nfeCount >= half || (sciCount > 0 && hLower.indexOf('nf') !== -1)) {
+          return { autoKind: 'nfe', hasAmbiguousDates: false, hasSciTruncated: sciCount > 0 };
+        }
+        if (cnpjCount >= half || (sciCount > 0 && hLower.indexOf('cnpj') !== -1)) {
+          return { autoKind: 'cnpj', hasAmbiguousDates: false, hasSciTruncated: sciCount > 0 };
+        }
+        if (cpfCount >= half || (hLower.indexOf('cpf') !== -1 && (cpfCount + codeCount) >= half)) {
+          return { autoKind: 'cpf', hasAmbiguousDates: false, hasSciTruncated: sciCount > 0 };
+        }
+        if (cepCount >= half || (hLower.indexOf('cep') !== -1 && (cepCount + currencyCount) >= half)) {
+          return { autoKind: 'cep', hasAmbiguousDates: false, hasSciTruncated: sciCount > 0 };
+        }
+        if (codeCount >= half) {
+          return { autoKind: 'code', hasAmbiguousDates: false, hasSciTruncated: sciCount > 0 };
+        }
+        if (dateCount >= half) {
+          var ambig = !hasDayOver12 && !hasMonthOver12 && hasDiffDayMonthUnder12;
+          return { autoKind: 'date', hasAmbiguousDates: ambig, hasSciTruncated: false };
+        }
+        if (currencyCount >= half) {
+          return { autoKind: 'currency', hasAmbiguousDates: false, hasSciTruncated: sciCount > 0 };
+        }
+
+        return { autoKind: 'text', hasAmbiguousDates: false, hasSciTruncated: sciCount > 0 };
+      }
+
+      function getColumnPillMeta(colInfo, overrideRule, dateOrder) {
+        var rule = overrideRule || 'auto';
+        var autoKind = colInfo.autoKind;
+
+        if (rule === 'auto') {
+          if (autoKind === 'nfe') return { label: 'Texto travado · Chave NF-e', locked: true, effective: 'text' };
+          if (autoKind === 'cnpj') return { label: 'Texto travado · CNPJ', locked: true, effective: 'text' };
+          if (autoKind === 'cpf') return { label: 'Texto travado · CPF', locked: true, effective: 'text' };
+          if (autoKind === 'cep') return { label: 'Texto travado · CEP', locked: true, effective: 'text' };
+          if (autoKind === 'code') return { label: 'Texto travado', locked: true, effective: 'text' };
+          if (autoKind === 'currency') return { label: 'Número / R$', locked: false, effective: 'number' };
+          if (autoKind === 'date') {
+            if (colInfo.hasAmbiguousDates && dateOrder === 'text-safe') {
+              return { label: 'Data · Texto seguro', locked: true, effective: 'text' };
+            }
+            return { label: 'Data', locked: false, effective: 'date' };
+          }
+          return { label: 'Texto', locked: false, effective: 'text-plain' };
+        }
+
+        if (rule === 'text') {
+          if (autoKind === 'nfe') return { label: 'Texto travado · Chave NF-e', locked: true, effective: 'text' };
+          if (autoKind === 'cnpj') return { label: 'Texto travado · CNPJ', locked: true, effective: 'text' };
+          if (autoKind === 'cpf') return { label: 'Texto travado · CPF', locked: true, effective: 'text' };
+          if (autoKind === 'cep') return { label: 'Texto travado · CEP', locked: true, effective: 'text' };
+          return { label: 'Texto travado', locked: true, effective: 'text' };
+        }
+        if (rule === 'number') {
+          return { label: 'Número / R$', locked: false, effective: 'number' };
+        }
+        if (rule === 'date') {
+          return { label: 'Data', locked: false, effective: 'date' };
+        }
+        return { label: 'Texto', locked: false, effective: 'text-plain' };
+      }
+
+      function parseBrNumberToFormatted(val) {
+        var cleaned = val.replace(/R\$\s*/gi, '').replace(/\s+/g, '');
+        if (/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+          cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+        } else if (/^[+-]?\d+,\d+$/.test(cleaned)) {
+          cleaned = cleaned.replace(',', '.');
+        }
+        var num = Number(cleaned);
+        if (isNaN(num)) return null;
+        return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function simulateExcelBrokenCell(rawVal) {
+        var t = (rawVal || '').trim();
+        if (!t) return { display: '', broken: false, reason: '' };
+
+        if (RE_SCI_TRUNCATED.test(t)) {
+          return { display: t, broken: true, reason: 'Já truncado na origem' };
+        }
+        if (RE_NFE_44.test(t)) {
+          var lead3 = t.slice(0, 1) + ',' + t.slice(1, 3);
+          return { display: lead3 + 'E+43', broken: true, reason: 'Excel corta 29 dígitos' };
+        }
+        if (RE_CNPJ_14.test(t)) {
+          var stripped = t.replace(/^0+/, '') || '0';
+          if (stripped.length >= 12) {
+            var sci = stripped.charAt(0) + ',' + stripped.slice(1, 3) + 'E+' + (stripped.length - 1);
+            return { display: sci, broken: true, reason: 'Zero inicial perdido + notação científica' };
+          }
+          return { display: stripped, broken: true, reason: 'Zero inicial perdido' };
+        }
+        if (RE_LEADING_ZERO_INT.test(t)) {
+          return { display: t.replace(/^0+/, '') || '0', broken: true, reason: 'Zero à esquerda apagado' };
+        }
+        if (countDoubleAccents(t) > 0) {
+          return { display: t, broken: true, reason: 'Acentos corrompidos' };
+        }
+        if (isFormulaPrefixRisk(t)) {
+          return { display: '#NOME? (' + t + ')', broken: true, reason: 'Executado como fórmula' };
+        }
+        return { display: t, broken: false, reason: '' };
+      }
+
+      /* =====================================================================
+         5. APPLICATION STATE & LIVE DIAGNOSIS PIPELINE
+         ===================================================================== */
+      var state = {
+        view: 'empty', // 'empty' | 'loading' | 'active'
+        fileError: null,
+        rawBytes: null,
+        fileName: '',
+        fileSize: 0,
+        proofTab: 'after', // 'after' | 'before' | 'compare'
+        manualOpen: false,
+        showAllRows: false,
+        openPopoverCol: null,
+        exportToastMsg: null,
+        overrides: {
+          delimiter: 'auto',
+          encoding: 'auto',
+          repairDoubleAccents: true,
+          headerRow: 'auto',
+          noHeader: false,
+          dateOrder: 'text-safe',
+          formulaProtection: true,
+          colTypes: {}
+        }
+      };
+
+      var currentAnalysis = null;
+
+      function resetOverrides() {
+        state.overrides = {
+          delimiter: 'auto',
+          encoding: 'auto',
+          repairDoubleAccents: true,
+          headerRow: 'auto',
+          noHeader: false,
+          dateOrder: 'text-safe',
+          formulaProtection: true,
+          colTypes: {}
+        };
+      }
+
+      function hasAnyManualCustomization() {
+        var o = state.overrides;
+        if (o.delimiter !== 'auto' || o.encoding !== 'auto' || !o.repairDoubleAccents) return true;
+        if (o.headerRow !== 'auto' || o.noHeader || !o.formulaProtection) return true;
+        if (o.dateOrder !== 'text-safe') return true;
+        return Object.keys(o.colTypes).length > 0;
+      }
+
+      function findSampleDoubleAccentPair(rawText) {
+        var words = rawText.split(/[\s;,|"()]+/);
+        for (var i = 0; i < words.length; i++) {
+          var w = words[i];
+          if (w && countDoubleAccents(w) > 0) {
+            var fixed = repairDoubleAccentsInString(w);
+            if (fixed !== w) return { before: w, after: fixed };
+          }
+        }
+        return { before: 'A\u00C3\u00A7\u00C3\u00A3o', after: 'Ação' };
+      }
+
+      function runDiagnosis() {
+        if (!state.rawBytes) return null;
+
+        var o = state.overrides;
+        var decodedObj = decodeRawBytes(state.rawBytes, o.encoding);
+        var rawDecodedText = decodedObj.text;
+        var doubleAccentCount = countDoubleAccents(rawDecodedText);
+        var sampleAccentPair = findSampleDoubleAccentPair(rawDecodedText);
+
+        var workingText = (o.repairDoubleAccents && doubleAccentCount > 0)
+          ? repairDoubleAccentsInString(rawDecodedText)
+          : rawDecodedText;
+
+        var rawLinesUnrepaired = splitTextLines(rawDecodedText);
+        var workingLines = splitTextLines(workingText);
+
+        var delimInfo = detectDelimiterAndAmbiguity(workingLines);
+        var effectiveDelimiter = o.delimiter === 'auto' ? delimInfo.detected : o.delimiter;
+
+        var allParsedRows = workingLines.map(function (ln) {
+          return parseDelimitedLine(ln, effectiveDelimiter);
+        });
+        var allRawRowsUnrepaired = rawLinesUnrepaired.map(function (ln) {
+          return parseDelimitedLine(ln, effectiveDelimiter);
+        });
+
+        var autoHeaderRow = detectHeaderRowIndex(allParsedRows);
+        var maxHeaderRow = Math.max(1, allParsedRows.length);
+        var effectiveHeaderRow = o.headerRow === 'auto'
+          ? autoHeaderRow
+          : Math.min(Math.max(1, Number(o.headerRow) || 1), maxHeaderRow);
+
+        var skippedRowsAbove = effectiveHeaderRow - 1;
+
+        var headers = [];
+        var rawHeadersUnrepaired = [];
+        var dataRows = [];
+        var rawDataRowsUnrepaired = [];
+
+        // Determine max columns across active slice
+        var startIdx = o.noHeader ? (effectiveHeaderRow - 1) : effectiveHeaderRow;
+        var maxCols = 1;
+        for (var r = effectiveHeaderRow - 1; r < allParsedRows.length; r++) {
+          if (allParsedRows[r].length > maxCols) maxCols = allParsedRows[r].length;
+        }
+
+        function excelColLetters(idx) {
+          var s = '';
+          var n = idx + 1;
+          while (n > 0) {
+            var rem = (n - 1) % 26;
+            s = String.fromCharCode(65 + rem) + s;
+            n = Math.floor((n - 1) / 26);
+          }
+          return s;
+        }
+
+        if (o.noHeader) {
+          for (var c = 0; c < maxCols; c++) {
+            headers.push('Coluna ' + excelColLetters(c));
+            rawHeadersUnrepaired.push('Coluna ' + excelColLetters(c));
+          }
+        } else {
+          var hRow = allParsedRows[effectiveHeaderRow - 1] || [];
+          var hRawRow = allRawRowsUnrepaired[effectiveHeaderRow - 1] || [];
+          for (var hc = 0; hc < maxCols; hc++) {
+            var hv = (hRow[hc] || '').trim();
+            var hrv = (hRawRow[hc] || '').trim();
+            headers.push(hv || ('Coluna ' + excelColLetters(hc)));
+            rawHeadersUnrepaired.push(hrv || ('Coluna ' + excelColLetters(hc)));
+          }
+        }
+
+        for (var dr = startIdx; dr < allParsedRows.length; dr++) {
+          var rowArr = allParsedRows[dr] || [];
+          var rawArr = allRawRowsUnrepaired[dr] || [];
+          var normRow = [];
+          var normRaw = [];
+          for (var cc = 0; cc < maxCols; cc++) {
+            normRow.push(rowArr[cc] !== undefined ? rowArr[cc] : '');
+            normRaw.push(rawArr[cc] !== undefined ? rawArr[cc] : '');
+          }
+          dataRows.push(normRow);
+          rawDataRowsUnrepaired.push(normRaw);
+        }
+
+        // Classify columns
+        var columns = [];
+        var hasAmbiguousDates = false;
+        var hasPreTruncatedSci = false;
+        var formulaRiskCellsCount = 0;
+        var lockedColumnsCount = 0;
+
+        for (var colIdx = 0; colIdx < maxCols; colIdx++) {
+          var colVals = [];
+          for (var rr = 0; rr < dataRows.length; rr++) {
+            var cellV = dataRows[rr][colIdx];
+            colVals.push(cellV);
+            if (isFormulaPrefixRisk(cellV)) formulaRiskCellsCount++;
+            if (RE_SCI_TRUNCATED.test((cellV || '').trim())) hasPreTruncatedSci = true;
+          }
+          var info = classifyColumn(headers[colIdx], colVals);
+          if (info.hasAmbiguousDates) hasAmbiguousDates = true;
+          if (info.hasSciTruncated) hasPreTruncatedSci = true;
+
+          var overrideRule = o.colTypes[colIdx] || 'auto';
+          var pillMeta = getColumnPillMeta(info, overrideRule, o.dateOrder);
+          if (pillMeta.locked) lockedColumnsCount++;
+
+          columns.push({
+            index: colIdx,
+            letter: excelColLetters(colIdx),
+            name: headers[colIdx],
+            rawName: rawHeadersUnrepaired[colIdx],
+            headerRepaired: headers[colIdx] !== rawHeadersUnrepaired[colIdx],
+            autoKind: info.autoKind,
+            hasAmbiguousDates: info.hasAmbiguousDates,
+            hasSciTruncated: info.hasSciTruncated,
+            overrideRule: overrideRule,
+            pillLabel: pillMeta.label,
+            isLocked: pillMeta.locked,
+            effectiveType: pillMeta.effective
+          });
+        }
+
+        return {
+          detectedEncoding: decodedObj.detectedEncoding,
+          doubleAccentCount: doubleAccentCount,
+          accentsWereRestored: (o.repairDoubleAccents && doubleAccentCount > 0) || decodedObj.detectedEncoding === 'Windows-1252',
+          sampleAccentPair: sampleAccentPair,
+          delimInfo: delimInfo,
+          effectiveDelimiter: effectiveDelimiter,
+          autoHeaderRow: autoHeaderRow,
+          effectiveHeaderRow: effectiveHeaderRow,
+          skippedRowsAbove: skippedRowsAbove,
+          rawLinesUnrepaired: rawLinesUnrepaired,
+          columns: columns,
+          dataRows: dataRows,
+          rawDataRowsUnrepaired: rawDataRowsUnrepaired,
+          lockedColumnsCount: lockedColumnsCount,
+          hasAmbiguousDates: hasAmbiguousDates,
+          hasPreTruncatedSci: hasPreTruncatedSci,
+          formulaRiskCellsCount: formulaRiskCellsCount
+        };
+      }
+
+      /* =====================================================================
+         6. CELL FORMATTING & DIFF COMPARISON GENERATOR
+         ===================================================================== */
+      function formatCellForAfterView(rawVal, unrepairedVal, col, overrides) {
+        var val = (rawVal || '').trim();
+        var origVal = (unrepairedVal || '').trim();
+        var accentFixed = val !== origVal;
+
+        if (!val) {
+          return { text: '', html: '', cssClass: '', alignRight: col.effectiveType === 'number' };
+        }
+
+        // 1. Pre-truncated scientific notation in source file (3,52E+43)
+        if (RE_SCI_TRUNCATED.test(val)) {
+          return {
+            text: val,
+            html: '<span class="mono">' + escapeHtml(val) + '</span><span class="cell-inline-tag">Já cortado na origem</span>',
+            cssClass: 'cell-err',
+            alignRight: false
+          };
+        }
+
+        // 2. Formula injection risk cell (=SUM, @financeiro, +ajuste)
+        if (isFormulaPrefixRisk(val)) {
+          if (overrides.formulaProtection) {
+            return {
+              text: val,
+              html: '<span class="mono">' + escapeHtml(val) + '</span><span class="cell-inline-tag">Texto travado</span>',
+              cssClass: 'cell-protected',
+              alignRight: false
+            };
+          } else {
+            return {
+              text: val,
+              html: '<span class="mono">' + escapeHtml(val) + '</span><span class="cell-inline-tag">Risco de fórmula</span>',
+              cssClass: 'cell-warn',
+              alignRight: false
+            };
+          }
+        }
+
+        // 3. If user forced "number" on a 44-digit key or leading-zero code, warn live!
+        if (col.effectiveType === 'number') {
+          if (RE_NFE_44.test(val)) {
+            var brokenSci = val.charAt(0) + ',' + val.slice(1, 3) + 'E+43';
+            return {
+              text: brokenSci,
+              html: '<span class="mono">' + escapeHtml(brokenSci) + '</span><span class="cell-inline-tag">Perde dígitos como número!</span>',
+              cssClass: 'cell-warn',
+              alignRight: true
+            };
+          }
+          if (RE_LEADING_ZERO_INT.test(val)) {
+            var lostZero = val.replace(/^0+/, '') || '0';
+            return {
+              text: lostZero,
+              html: '<span class="mono">' + escapeHtml(lostZero) + '</span><span class="cell-inline-tag">Perde zero inicial!</span>',
+              cssClass: 'cell-warn',
+              alignRight: true
+            };
+          }
+          var formattedNum = parseBrNumberToFormatted(val);
+          if (formattedNum !== null) {
+            var hadCurrencySymbol = /R\$/i.test(val);
+            return {
+              text: formattedNum,
+              html: '<span class="mono">' + escapeHtml(formattedNum) + '</span>',
+              cssClass: hadCurrencySymbol ? 'cell-repaired' : '',
+              alignRight: true
+            };
+          }
+        }
+
+        // 4. Date handling
+        var dm = val.match(RE_SLASH_DATE);
+        if (dm && (col.autoKind === 'date' || col.effectiveType === 'date')) {
+          if (col.hasAmbiguousDates && col.overrideRule !== 'date') {
+            if (overrides.dateOrder === 'text-safe') {
+              return {
+                text: val,
+                html: '<span class="mono">' + escapeHtml(val) + '</span>',
+                cssClass: 'cell-protected',
+                alignRight: false
+              };
+            }
+            if (overrides.dateOrder === 'mdy') {
+              var swapped = dm[2] + '/' + dm[1] + '/' + dm[3];
+              return {
+                text: swapped,
+                html: '<span class="mono">' + escapeHtml(swapped) + '</span><span class="cell-inline-tag">Convertida EUA→BR</span>',
+                cssClass: 'cell-repaired',
+                alignRight: false
+              };
+            }
+          }
+          return {
+            text: val,
+            html: '<span class="mono">' + escapeHtml(val) + '</span>',
+            cssClass: col.hasAmbiguousDates ? 'cell-repaired' : '',
+            alignRight: false
+          };
+        }
+
+        // 5. Locked Text protection for leading zeros & 44-digit NF-e
+        if (col.isLocked) {
+          if (RE_LEADING_ZERO_INT.test(val)) {
+            var zMatch = val.match(/^(0+)(\d*)$/);
+            var htmlZero = '<span class="mono"><span class="leading-zero">' + escapeHtml(zMatch[1]) + '</span>' + escapeHtml(zMatch[2]) + '</span>';
+            return {
+              text: val,
+              html: htmlZero,
+              cssClass: 'cell-protected',
+              alignRight: false
+            };
+          }
+          if (RE_NFE_44.test(val) || RE_LONG_INT.test(val)) {
+            return {
+              text: val,
+              html: '<span class="mono">' + escapeHtml(val) + '</span>',
+              cssClass: 'cell-protected',
+              alignRight: false
+            };
+          }
+          return {
+            text: val,
+            html: '<span class="mono">' + escapeHtml(val) + '</span>',
+            cssClass: accentFixed ? 'cell-repaired' : 'cell-protected',
+            alignRight: false
+          };
+        }
+
+        // 6. Regular text (including safe phone numbers and repaired accents)
+        var useMono = RE_PHONE.test(val);
+        return {
+          text: val,
+          html: useMono ? '<span class="mono">' + escapeHtml(val) + '</span>' : escapeHtml(val),
+          cssClass: accentFixed ? 'cell-repaired' : '',
+          alignRight: false
+        };
+      }
+
+      function buildComparisonCards(analysis) {
+        var cards = [];
+        var o = state.overrides;
+
+        // 1. Repaired accents (Header & first concrete cell examples like AÃ§Ã£o → Ação)
+        if (o.repairDoubleAccents && analysis.doubleAccentCount > 0) {
+          for (var r = 0; r < Math.min(analysis.dataRows.length, 15); r++) {
+            for (var c = 0; c < analysis.columns.length; c++) {
+              var beforeCell = (analysis.rawDataRowsUnrepaired[r][c] || '').trim();
+              var afterCell = (analysis.dataRows[r][c] || '').trim();
+              if (beforeCell !== afterCell && cards.length < 2) {
+                cards.push({
+                  category: 'Acentos restaurados',
+                  coord: 'Linha ' + (r + 1) + ' · Coluna ' + analysis.columns[c].letter,
+                  before: beforeCell,
+                  after: afterCell,
+                  note: 'Corrige palavras acentuadas que abriam corrompidas no Excel.'
+                });
+              }
+            }
+          }
+          for (var hc = 0; hc < analysis.columns.length; hc++) {
+            var colH = analysis.columns[hc];
+            if (colH.headerRepaired && cards.length < 3) {
+              cards.push({
+                category: 'Cabeçalho com acento corrigido',
+                coord: 'Cabeçalho · Coluna ' + colH.letter,
+                before: colH.rawName,
+                after: colH.name,
+                note: 'Nome da coluna restaurado em português legível.'
+              });
+            }
+          }
+        }
+
+        // 2. Column splitting (when file uses comma instead of semicolon)
+        if (analysis.effectiveDelimiter === ',' && analysis.columns.length > 1) {
+          var firstRawLine = analysis.rawLinesUnrepaired[0] || '';
+          cards.push({
+            category: 'Colunas separadas corretamente',
+            coord: analysis.columns.length + ' colunas organizadas',
+            before: firstRawLine.slice(0, 56) + (firstRawLine.length > 56 ? '…' : ''),
+            after: analysis.columns.map(function (col) { return col.name; }).join(' | '),
+            note: 'No Excel em português, arquivos separados por vírgula costumam abrir espremidos em uma única coluna.'
+          });
+        }
+
+        // 3. Protected NF-e, CNPJ, CPF, CEP
+        for (var pc = 0; pc < analysis.columns.length; pc++) {
+          var pCol = analysis.columns[pc];
+          if (!pCol.isLocked) continue;
+          for (var pr = 0; pr < Math.min(analysis.dataRows.length, 10); pr++) {
+            var v = (analysis.dataRows[pr][pc] || '').trim();
+            if (!v || RE_SCI_TRUNCATED.test(v)) continue;
+            if (RE_NFE_44.test(v)) {
+              var simNfe = simulateExcelBrokenCell(v);
+              cards.push({
+                category: 'Chave de NF-e protegida (44 dígitos)',
+                coord: 'Linha ' + (pr + 1) + ' · Coluna ' + pCol.letter,
+                before: simNfe.display,
+                after: v,
+                note: 'Travada como texto para o Excel não transformar os 44 dígitos em notação científica.'
+              });
+              break;
+            }
+            if (RE_CNPJ_14.test(v) && v.charAt(0) === '0') {
+              var simCnpj = simulateExcelBrokenCell(v);
+              cards.push({
+                category: 'CNPJ com zero à esquerda preservado',
+                coord: 'Linha ' + (pr + 1) + ' · Coluna ' + pCol.letter,
+                before: simCnpj.display,
+                after: v,
+                note: 'Preserva os 14 dígitos exatos do CNPJ sem cortar o zero inicial.'
+              });
+              break;
+            }
+            if (RE_CPF_11.test(v) && v.charAt(0) === '0') {
+              var simCpf = simulateExcelBrokenCell(v);
+              cards.push({
+                category: 'CPF com zero à esquerda preservado',
+                coord: 'Linha ' + (pr + 1) + ' · Coluna ' + pCol.letter,
+                before: simCpf.display,
+                after: v,
+                note: 'Mantém os 11 dígitos completos do CPF.'
+              });
+              break;
+            }
+            if (RE_CEP_8.test(v) && v.charAt(0) === '0') {
+              var simCep = simulateExcelBrokenCell(v);
+              cards.push({
+                category: 'CEP com zero à esquerda preservado',
+                coord: 'Linha ' + (pr + 1) + ' · Coluna ' + pCol.letter,
+                before: simCep.display,
+                after: v,
+                note: 'Impede que CEPs iniciados por 0 fiquem com apenas 7 dígitos.'
+              });
+              break;
+            }
+          }
+        }
+
+        // 4. Skipped metadata rows above header
+        if (analysis.skippedRowsAbove > 0) {
+          var metaPreview = (analysis.rawLinesUnrepaired[0] || '').replace(/;+$/g, '');
+          cards.push({
+            category: 'Topo extra do relatório removido',
+            coord: analysis.skippedRowsAbove + (analysis.skippedRowsAbove === 1 ? ' linha ignorada' : ' linhas ignoradas'),
+            before: repairDoubleAccentsInString(metaPreview).slice(0, 58),
+            after: 'Cabeçalho "' + analysis.columns[0].name + ', ' + (analysis.columns[1] ? analysis.columns[1].name : '') + '…" alinhado na Linha 1',
+            note: 'Títulos do ERP acima do cabeçalho foram ignorados para não bagunçar os filtros do Excel.'
+          });
+        }
+
+        // 5. Ambiguous Date or Formula safety
+        if (analysis.hasAmbiguousDates) {
+          for (var dc = 0; dc < analysis.columns.length; dc++) {
+            if (analysis.columns[dc].hasAmbiguousDates && analysis.dataRows[0]) {
+              var dVal = (analysis.dataRows[0][dc] || '').trim();
+              var dm = dVal.match(RE_SLASH_DATE);
+              var afterDesc = o.dateOrder === 'text-safe'
+                ? dVal + ' (mantida como texto seguro)'
+                : (o.dateOrder === 'mdy' && dm ? (dm[2] + '/' + dm[1] + '/' + dm[3] + ' (convertida EUA→BR)') : (dVal + ' (Dia/Mês/Ano BR)'));
+              cards.push({
+                category: 'Proteção contra inversão de data',
+                coord: 'Linha 1 · Coluna ' + analysis.columns[dc].letter,
+                before: dVal + ' (risco do Excel inverter dia e mês)',
+                after: afterDesc,
+                note: 'Evita que datas como 05/06 mudem silenciosamente de 5 de junho para 6 de maio.'
+              });
+              break;
+            }
+          }
+        }
+
+        if (analysis.formulaRiskCellsCount > 0 && o.formulaProtection) {
+          for (var fr = 0; fr < analysis.dataRows.length; fr++) {
+            var foundF = false;
+            for (var fc = 0; fc < analysis.columns.length; fc++) {
+              var fv = (analysis.dataRows[fr][fc] || '').trim();
+              if (isFormulaPrefixRisk(fv)) {
+                cards.push({
+                  category: 'Fórmula indesejada neutralizada',
+                  coord: 'Linha ' + (fr + 1) + ' · Coluna ' + analysis.columns[fc].letter,
+                  before: '#NOME? / execução automática de ' + fv,
+                  after: fv + ' (gravado como texto simples)',
+                  note: 'Impede execução de fórmulas em textos, mantendo negativos (-120,50) e telefones (+55...) intactos.'
+                });
+                foundF = true;
+                break;
+              }
+            }
+            if (foundF) break;
+          }
+        }
+
+        return cards;
+      }
+
+      /* =====================================================================
+         7. DOM RENDERING & UI SYNCHRONIZATION
+         ===================================================================== */
+      var els = {
+        arrivalView: document.getElementById('arrivalView'),
+        loadingView: document.getElementById('loadingView'),
+        loadingFileName: document.getElementById('loadingFileName'),
+        workspaceView: document.getElementById('workspaceView'),
+        fileErrorBanner: document.getElementById('fileErrorBanner'),
+        fileErrorTitle: document.getElementById('fileErrorTitle'),
+        fileErrorDesc: document.getElementById('fileErrorDesc'),
+        btnDismissFileError: document.getElementById('btnDismissFileError'),
+        fileInput: document.getElementById('fileInput'),
+        dropzoneTarget: document.getElementById('dropzoneTarget'),
+
+        activeFileName: document.getElementById('activeFileName'),
+        activeFileMeta: document.getElementById('activeFileMeta'),
+        btnToggleManual: document.getElementById('btnToggleManual'),
+        btnSwitchFile: document.getElementById('btnSwitchFile'),
+        diagnosisPills: document.getElementById('diagnosisPills'),
+        warningsStrip: document.getElementById('warningsStrip'),
+
+        manualPanel: document.getElementById('manualAdjustmentsPanel'),
+        btnResetAuto: document.getElementById('btnResetAuto'),
+        selectDelimiter: document.getElementById('selectDelimiter'),
+        delimiterAutoHint: document.getElementById('delimiterAutoHint'),
+        selectEncoding: document.getElementById('selectEncoding'),
+        checkDoubleAccent: document.getElementById('checkDoubleAccent'),
+        accentLiveDiff: document.getElementById('accentLiveDiff'),
+        btnHeaderMinus: document.getElementById('btnHeaderMinus'),
+        btnHeaderPlus: document.getElementById('btnHeaderPlus'),
+        inputHeaderRow: document.getElementById('inputHeaderRow'),
+        headerSkippedNote: document.getElementById('headerSkippedNote'),
+        checkNoHeader: document.getElementById('checkNoHeader'),
+        selectDateOrder: document.getElementById('selectDateOrder'),
+        checkFormulaSafe: document.getElementById('checkFormulaSafe'),
+
+        tabAfter: document.getElementById('tabAfter'),
+        tabBefore: document.getElementById('tabBefore'),
+        tabCompare: document.getElementById('tabCompare'),
+        compareCountBadge: document.getElementById('compareCountBadge'),
+        gridLegend: document.getElementById('gridLegend'),
+        afterHintBar: document.getElementById('afterHintBar'),
+        columnLockedSummary: document.getElementById('columnLockedSummary'),
+        beforeContextBar: document.getElementById('beforeContextBar'),
+        beforeContextText: document.getElementById('beforeContextText'),
+        gridScrollContainer: document.getElementById('gridScrollContainer'),
+        sheetTable: document.getElementById('sheetTable'),
+        gridFooterBar: document.getElementById('gridFooterBar'),
+        gridRowCounter: document.getElementById('gridRowCounter'),
+        btnToggleAllRows: document.getElementById('btnToggleAllRows'),
+        compareContainer: document.getElementById('compareContainer'),
+
+        exportToast: document.getElementById('exportToast'),
+        exportToastText: document.getElementById('exportToastText'),
+        btnCloseToast: document.getElementById('btnCloseToast'),
+        exportStatusIcon: document.getElementById('exportStatusIcon'),
+        exportSummaryTitle: document.getElementById('exportSummaryTitle'),
+        exportSummarySub: document.getElementById('exportSummarySub'),
+        btnExportXlsx: document.getElementById('btnExportXlsx'),
+
+        colRulePopover: document.getElementById('colRulePopover')
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1).replace('.', ',') + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2).replace('.', ',') + ' MB';
+      }
+
+      function delimiterHumanName(d) {
+        if (d === ';') return ';';
+        if (d === ',') return ',';
+        if (d === '\t') return 'Tabulação';
+        if (d === '|') return '|';
+        return d;
+      }
+
+      function delimiterFullLabel(d) {
+        if (d === ';') return 'Ponto e vírgula (;)';
+        if (d === ',') return 'Vírgula (,)';
+        if (d === '\t') return 'Tabulação';
+        if (d === '|') return 'Barra vertical (|)';
+        return d;
+      }
+
+      function renderViewShell() {
+        els.arrivalView.hidden = state.view !== 'empty';
+        els.loadingView.hidden = state.view !== 'loading';
+        els.workspaceView.hidden = state.view !== 'active';
+
+        if (state.view === 'empty') {
+          if (state.fileError) {
+            els.fileErrorBanner.hidden = false;
+            els.fileErrorTitle.textContent = state.fileError.title;
+            els.fileErrorDesc.textContent = state.fileError.message;
+          } else {
+            els.fileErrorBanner.hidden = true;
+          }
+          closeColumnPopover();
+        }
+      }
+
+      function renderWorkspace() {
+        if (state.view !== 'active' || !currentAnalysis) return;
+        var a = currentAnalysis;
+        var o = state.overrides;
+
+        // 1. Header file identity
+        els.activeFileName.textContent = state.fileName;
+        els.activeFileMeta.textContent = formatBytes(state.fileSize) + ' · Leitura ' + a.detectedEncoding;
+
+        // 2. Diagnosis summary pills
+        var pillsHtml = '';
+        if (a.hasPreTruncatedSci) {
+          pillsHtml += '<span class="status-pill is-err">Contém células já cortadas na origem (ex.: 3,52E+43)</span>';
+        }
+        if (a.accentsWereRestored && a.doubleAccentCount > 0) {
+          pillsHtml += '<span class="status-pill is-ok">Acentos restaurados</span>';
+        } else if (a.doubleAccentCount > 0 && !o.repairDoubleAccents) {
+          pillsHtml += '<span class="status-pill is-warn">Acentos duplicados sem reparo</span>';
+        }
+
+        var delimWarn = a.delimInfo.isAmbiguousTie && o.delimiter === 'auto';
+        pillsHtml += '<span class="status-pill ' + (delimWarn ? 'is-warn' : '') + '">Separador ' +
+          (o.delimiter === 'auto' ? 'detectado' : 'escolhido') + ': <strong class="mono">' +
+          escapeHtml(delimiterHumanName(a.effectiveDelimiter)) + '</strong></span>';
+
+        if (a.skippedRowsAbove > 0) {
+          pillsHtml += '<span class="status-pill is-ok">' + a.skippedRowsAbove +
+            (a.skippedRowsAbove === 1 ? ' linha extra acima do cabeçalho ignorada' : ' linhas extras acima do cabeçalho ignoradas') + '</span>';
+        }
+
+        if (a.lockedColumnsCount > 0) {
+          pillsHtml += '<span class="status-pill is-accent">' + a.lockedColumnsCount +
+            (a.lockedColumnsCount === 1 ? ' coluna travada como texto' : ' colunas travadas como texto') + '</span>';
+        }
+
+        if (a.hasAmbiguousDates) {
+          var dateModeText = o.dateOrder === 'text-safe'
+            ? 'Datas ambíguas mantidas como texto'
+            : (o.dateOrder === 'dmy' ? 'Datas: Dia/Mês/Ano (BR)' : 'Datas convertidas: Mês/Dia/Ano (EUA)');
+          pillsHtml += '<span class="status-pill ' + (o.dateOrder === 'text-safe' ? 'is-warn' : 'is-ok') + '">' +
+            escapeHtml(dateModeText) + '</span>';
+        }
+
+        els.diagnosisPills.innerHTML = pillsHtml;
+
+        // 3. Fail-honest Ambiguity & Warning Strip
+        renderWarningsStrip(a, o);
+
+        // 4. Manual adjustments panel controls sync
+        els.btnToggleManual.setAttribute('aria-expanded', state.manualOpen ? 'true' : 'false');
+        els.manualPanel.hidden = !state.manualOpen;
+        els.btnResetAuto.hidden = !hasAnyManualCustomization();
+
+        els.selectDelimiter.value = a.effectiveDelimiter;
+        els.delimiterAutoHint.textContent = o.delimiter === 'auto'
+          ? 'Detectado automaticamente: ' + delimiterFullLabel(a.delimInfo.detected)
+          : 'Definido manualmente pelo usuário';
+
+        els.selectEncoding.value = o.encoding;
+        els.checkDoubleAccent.checked = o.repairDoubleAccents;
+        if (a.doubleAccentCount > 0) {
+          els.accentLiveDiff.hidden = false;
+          els.accentLiveDiff.innerHTML = o.repairDoubleAccents
+            ? '<span>' + escapeHtml(a.sampleAccentPair.before) + '</span> <strong>→ ' + escapeHtml(a.sampleAccentPair.after) + '</strong>'
+            : '<span>' + escapeHtml(a.sampleAccentPair.before) + ' (mantido sem reparo)</span>';
+        } else {
+          els.accentLiveDiff.hidden = false;
+          els.accentLiveDiff.textContent = 'Nenhum acento duplicado detectado neste arquivo';
+        }
+
+        els.inputHeaderRow.value = String(a.effectiveHeaderRow);
+        els.btnHeaderMinus.disabled = a.effectiveHeaderRow <= 1;
+        els.btnHeaderPlus.disabled = a.effectiveHeaderRow >= Math.max(1, a.rawLinesUnrepaired.length);
+        els.headerSkippedNote.textContent = a.skippedRowsAbove > 0
+          ? (a.skippedRowsAbove + (a.skippedRowsAbove === 1 ? ' linha ignorada acima' : ' linhas ignoradas acima'))
+          : 'Começa na 1ª linha';
+        els.checkNoHeader.checked = o.noHeader;
+        els.selectDateOrder.value = o.dateOrder;
+        els.checkFormulaSafe.checked = o.formulaProtection;
+
+        // 5. Proof Switcher Tabs & Preview Content
+        var compareCards = buildComparisonCards(a);
+        els.compareCountBadge.textContent = String(compareCards.length);
+
+        var tabs = [els.tabAfter, els.tabBefore, els.tabCompare];
+        for (var ti = 0; ti < tabs.length; ti++) {
+          var vName = tabs[ti].getAttribute('data-view');
+          tabs[ti].setAttribute('aria-selected', vName === state.proofTab ? 'true' : 'false');
+        }
+
+        if (state.proofTab === 'after') {
+          els.gridLegend.hidden = false;
+          els.afterHintBar.hidden = false;
+          els.beforeContextBar.hidden = true;
+          els.gridScrollContainer.hidden = false;
+          els.gridFooterBar.hidden = false;
+          els.compareContainer.hidden = true;
+          els.columnLockedSummary.textContent = a.lockedColumnsCount + ' de ' + a.columns.length + ' colunas protegidas como texto';
+          renderAfterTable(a, o);
+        } else if (state.proofTab === 'before') {
+          closeColumnPopover();
+          els.gridLegend.hidden = true;
+          els.afterHintBar.hidden = true;
+          els.beforeContextBar.hidden = false;
+          els.gridScrollContainer.hidden = false;
+          els.gridFooterBar.hidden = false;
+          els.compareContainer.hidden = true;
+          renderBeforeTable(a);
+        } else {
+          closeColumnPopover();
+          els.gridLegend.hidden = true;
+          els.afterHintBar.hidden = true;
+          els.beforeContextBar.hidden = true;
+          els.gridScrollContainer.hidden = true;
+          els.gridFooterBar.hidden = true;
+          els.compareContainer.hidden = false;
+          renderCompareCards(compareCards);
+        }
+
+        // 6. Export Bar
+        renderExportBar(a);
+      }
+
+      function renderWarningsStrip(a, o) {
+        var blocks = [];
+
+        // A. Irreversible scientific notation truncation warning (3,52E+43)
+        if (a.hasPreTruncatedSci) {
+          blocks.push(
+            '<div class="callout is-err" role="alert">' +
+              '<div class="callout-header">' +
+                '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true">' +
+                  '<circle cx="10" cy="10" r="8"></circle><line x1="10" y1="6" x2="10" y2="10.5"></line><circle cx="10" cy="13.8" r="0.7" fill="currentColor"></circle>' +
+                '</svg>' +
+                '<div>' +
+                  '<p class="callout-title">Atenção: este arquivo já foi salvo com números cortados (ex.: 3,52E+43)</p>' +
+                  '<p class="callout-desc">Os últimos dígitos das chaves de NF-e ou CNPJ já não existem mais dentro deste arquivo porque o Excel salvou por cima dele anteriormente. Nenhum programa consegue recalcular matematicamente dígitos apagados. <strong>Para recuperar os números completos, exporte novamente o arquivo original no seu sistema ou banco e carregue-o aqui antes de abri-lo no Excel.</strong></p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="callout-controls">' +
+                '<button type="button" class="choice-chip" data-action="reload-original">Carregar arquivo original exportado</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        // B. Close delimiter tie
+        if (a.delimInfo.isAmbiguousTie) {
+          var delims = [
+            { val: ',', label: 'Vírgula (,)' },
+            { val: ';', label: 'Ponto e vírgula (;)' },
+            { val: '\t', label: 'Tabulação' },
+            { val: '|', label: 'Barra vertical (|)' }
+          ];
+          var chips = '';
+          for (var i = 0; i < delims.length; i++) {
+            var activeCls = a.effectiveDelimiter === delims[i].val ? ' is-active' : '';
+            chips += '<button type="button" class="choice-chip' + activeCls + '" data-set-delim="' +
+              escapeHtml(delims[i].val) + '">' + escapeHtml(delims[i].label) + '</button>';
+          }
+          blocks.push(
+            '<div class="callout is-warn">' +
+              '<div class="callout-header">' +
+                '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true">' +
+                  '<path d="M10 3L2 17h16L10 3z"></path><line x1="10" y1="8.5" x2="10" y2="12.5"></line><circle cx="10" cy="14.8" r="0.6" fill="currentColor"></circle>' +
+                '</svg>' +
+                '<div>' +
+                  '<p class="callout-title">Confirme o separador de colunas</p>' +
+                  '<p class="callout-desc">Encontramos vírgulas e pontos e vírgulas em todas as linhas. Confira na tabela abaixo se o separador escolhido organizou as colunas corretamente:</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="callout-controls">' + chips + '</div>' +
+            '</div>'
+          );
+        }
+
+        // C. Ambiguous DD/MM vs MM/DD dates
+        if (a.hasAmbiguousDates) {
+          var dateChoices = [
+            { val: 'text-safe', label: 'Manter como texto (seguro)' },
+            { val: 'dmy', label: 'Dia/Mês/Ano (BR)' },
+            { val: 'mdy', label: 'Mês/Dia/Ano (EUA)' }
+          ];
+          var dChips = '';
+          for (var d = 0; d < dateChoices.length; d++) {
+            var dAct = o.dateOrder === dateChoices[d].val ? ' is-active' : '';
+            dChips += '<button type="button" class="choice-chip' + dAct + '" data-set-date="' +
+              dateChoices[d].val + '">' + escapeHtml(dateChoices[d].label) + '</button>';
+          }
+          blocks.push(
+            '<div class="callout is-warn">' +
+              '<div class="callout-header">' +
+                '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true">' +
+                  '<rect x="3" y="4" width="14" height="13" rx="2"></rect><line x1="3" y1="8.5" x2="17" y2="8.5"></line>' +
+                '</svg>' +
+                '<div>' +
+                  '<p class="callout-title">Datas ambíguas encontradas (ex.: 05/06/2026 — 5 de junho ou 6 de maio?)</p>' +
+                  '<p class="callout-desc">Todas as datas desta coluna têm os dois primeiros números menores ou iguais a 12. Escolha como prefere gravá-las para o Excel não trocar dia e mês:</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="callout-controls">' + dChips + '</div>' +
+            '</div>'
+          );
+        }
+
+        // D. Untyped text cells starting with formula symbol (=SUM, @, +)
+        if (a.formulaRiskCellsCount > 0) {
+          blocks.push(
+            '<div class="callout is-warn">' +
+              '<div class="callout-header">' +
+                '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true">' +
+                  '<path d="M10 2.5l7 3.2v4.8c0 4.2-2.9 7.2-7 8.5-4.1-1.3-7-4.3-7-8.5V5.7l7-3.2z"></path>' +
+                '</svg>' +
+                '<div>' +
+                  '<p class="callout-title">' + a.formulaRiskCellsCount +
+                    (a.formulaRiskCellsCount === 1 ? ' célula de texto começa' : ' células de texto começam') +
+                    ' com sinal de fórmula (ex.: =SUM, @ ou +)</p>' +
+                  '<p class="callout-desc">Travamos esses textos automaticamente para que o Excel não tente executá-los como fórmulas. Valores negativos (<span class="mono">-120,50</span>) e telefones (<span class="mono">+55 11 99999-0000</span>) continuam preservados normalmente.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="callout-controls">' +
+                '<button type="button" class="choice-chip' + (o.formulaProtection ? ' is-active' : '') + '" data-set-formula="on">Travar como texto seguro (recomendado)</button>' +
+                '<button type="button" class="choice-chip' + (!o.formulaProtection ? ' is-active' : '') + '" data-set-formula="off">Manter fórmula ativa</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (blocks.length > 0) {
+          els.warningsStrip.hidden = false;
+          els.warningsStrip.innerHTML = blocks.join('');
+        } else {
+          els.warningsStrip.hidden = true;
+          els.warningsStrip.innerHTML = '';
+        }
+      }
+
+      function renderAfterTable(a, o) {
+        var limit = state.showAllRows ? a.dataRows.length : Math.min(25, a.dataRows.length);
+
+        var thead = '<thead><tr><th class="row-num-cell mono">#</th>';
+        for (var c = 0; c < a.columns.length; c++) {
+          var col = a.columns[c];
+          var btnCls = 'col-rule-btn' + (col.isLocked ? ' is-locked' : '') + (col.overrideRule !== 'auto' ? ' is-overridden' : '');
+          var repDot = col.headerRepaired ? '<span class="col-repaired-dot" title="Acento restaurado no cabeçalho"></span>' : '';
+          var lockSvg = col.isLocked
+            ? '<svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"></rect><path d="M7 9V6a3 3 0 0 1 6 0v3"></path></svg>'
+            : '';
+
+          thead += '<th>' +
+            '<div class="col-head-wrap">' +
+              '<span class="col-head-name">' + escapeHtml(col.name) + repDot + '</span>' +
+              '<button type="button" class="' + btnCls + '" data-col-idx="' + c + '" aria-haspopup="dialog" aria-expanded="' + (state.openPopoverCol === c ? 'true' : 'false') + '">' +
+                lockSvg +
+                '<span>' + escapeHtml(col.pillLabel) + '</span>' +
+                '<span aria-hidden="true">▾</span>' +
+              '</button>' +
+            '</div>' +
+          '</th>';
+        }
+        thead += '</tr></thead>';
+
+        var tbody = '<tbody>';
+        for (var r = 0; r < limit; r++) {
+          tbody += '<tr><td class="row-num-cell mono">' + (r + 1) + '</td>';
+          var row = a.dataRows[r];
+          var rawRow = a.rawDataRowsUnrepaired[r] || [];
+          for (var cc = 0; cc < a.columns.length; cc++) {
+            var formatted = formatCellForAfterView(row[cc], rawRow[cc], a.columns[cc], o);
+            var tdClasses = [];
+            if (formatted.cssClass) tdClasses.push(formatted.cssClass);
+            if (formatted.alignRight) tdClasses.push('align-right');
+            tbody += '<td' + (tdClasses.length ? ' class="' + tdClasses.join(' ') + '"' : '') + '>' + formatted.html + '</td>';
+          }
+          tbody += '</tr>';
+        }
+        tbody += '</tbody>';
+
+        els.sheetTable.innerHTML = thead + tbody;
+        updateGridFooter(limit, a.dataRows.length);
+      }
+
+      function renderBeforeTable(a) {
+        // Simulate opening raw unrepaired lines directly in Brazilian Windows Excel (where list separator is ';')
+        var rawLines = a.rawLinesUnrepaired;
+        var limit = state.showAllRows ? rawLines.length : Math.min(25, rawLines.length);
+
+        var excelRows = [];
+        var maxExcelCols = 1;
+        for (var i = 0; i < limit; i++) {
+          var splitByPtBrExcel = parseDelimitedLine(rawLines[i], ';');
+          if (splitByPtBrExcel.length > maxExcelCols) maxExcelCols = splitByPtBrExcel.length;
+          excelRows.push(splitByPtBrExcel);
+        }
+
+        // Explain exact damage shown
+        var reasons = [];
+        if (a.effectiveDelimiter !== ';') {
+          reasons.push('o Excel em português espera ponto e vírgula (;) e junta ou quebra as colunas nos lugares errados');
+        }
+        if (a.skippedRowsAbove > 0) {
+          reasons.push('as ' + a.skippedRowsAbove + ' linhas do topo do sistema ficam misturadas acima do cabeçalho');
+        }
+        if (a.doubleAccentCount > 0) {
+          reasons.push('os acentos aparecem corrompidos (AÃ§Ã£o)');
+        }
+        if (a.lockedColumnsCount > 0) {
+          reasons.push('zeros à esquerda somem e chaves longas viram 3,52E+43');
+        }
+        if (a.hasPreTruncatedSci) {
+          reasons.push('os valores 3,52E+43 já vieram cortados no arquivo salvo anteriormente');
+        }
+
+        els.beforeContextText.textContent = 'Como o Excel abre este arquivo no duplo clique: ' +
+          (reasons.length ? reasons.join(', ') + '.' : 'sem proteção de tipos de coluna.');
+
+        var thead = '<thead><tr><th class="row-num-cell mono">#</th>';
+        for (var c = 0; c < maxExcelCols; c++) {
+          thead += '<th><span class="col-head-name mono">Coluna ' + String.fromCharCode(65 + (c % 26)) + '</span></th>';
+        }
+        thead += '</tr></thead>';
+
+        var tbody = '<tbody>';
+        for (var r = 0; r < excelRows.length; r++) {
+          tbody += '<tr><td class="row-num-cell mono">' + (r + 1) + '</td>';
+          var eRow = excelRows[r];
+          var isExtraMetaRow = r < a.skippedRowsAbove;
+          for (var cc = 0; cc < maxExcelCols; cc++) {
+            var rawCell = eRow[cc] !== undefined ? eRow[cc] : '';
+            var sim = simulateExcelBrokenCell(rawCell);
+            var isMergedCommaDamage = (a.effectiveDelimiter === ',' && rawCell.indexOf(',') !== -1);
+            var isDamaged = sim.broken || isMergedCommaDamage || (isExtraMetaRow && rawCell !== '');
+            var cls = isDamaged ? ' class="cell-err mono"' : ' class="mono"';
+            tbody += '<td' + cls + '>' + escapeHtml(sim.display) + '</td>';
+          }
+          tbody += '</tr>';
+        }
+        tbody += '</tbody>';
+
+        els.sheetTable.innerHTML = thead + tbody;
+        updateGridFooter(limit, rawLines.length);
+      }
+
+      function updateGridFooter(shownCount, totalCount) {
+        els.gridRowCounter.textContent = 'Mostrando ' + shownCount + ' de ' + totalCount + ' linhas';
+        if (totalCount > 25) {
+          els.btnToggleAllRows.hidden = false;
+          els.btnToggleAllRows.textContent = state.showAllRows
+            ? 'Mostrar apenas as primeiras 25 linhas'
+            : 'Mostrar todas as ' + totalCount + ' linhas';
+        } else {
+          els.btnToggleAllRows.hidden = true;
+        }
+      }
+
+      function renderCompareCards(cards) {
+        if (cards.length === 0) {
+          els.compareContainer.innerHTML =
+            '<div class="compare-card">' +
+              '<span class="compare-category">Nenhuma célula precisou ser alterada com os ajustes atuais</span>' +
+              '<p class="compare-note">As colunas selecionadas serão gravadas diretamente em formato .xlsx compatível com o Excel.</p>' +
+            '</div>';
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          html +=
+            '<div class="compare-card">' +
+              '<div class="compare-card-head">' +
+                '<span class="compare-category">' + escapeHtml(card.category) + '</span>' +
+                '<span class="compare-coord mono">' + escapeHtml(card.coord) + '</span>' +
+              '</div>' +
+              '<div class="compare-diff-box">' +
+                '<div class="diff-line is-before">' +
+                  '<span class="diff-tag">Antes</span>' +
+                  '<span class="diff-val mono">' + escapeHtml(card.before) + '</span>' +
+                '</div>' +
+                '<div class="diff-line is-after">' +
+                  '<span class="diff-tag">Depois</span>' +
+                  '<span class="diff-val mono">' + escapeHtml(card.after) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<p class="compare-note">' + escapeHtml(card.note) + '</p>' +
+            '</div>';
+        }
+        els.compareContainer.innerHTML = html;
+      }
+
+      function renderExportBar(a) {
+        var rowCount = a.dataRows.length;
+        var colCount = a.columns.length;
+
+        if (a.hasPreTruncatedSci) {
+          els.exportStatusIcon.className = 'export-status-icon is-err';
+          els.exportStatusIcon.innerHTML =
+            '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"></circle><line x1="10" y1="6" x2="10" y2="10.5"></line><circle cx="10" cy="13.8" r="0.7" fill="currentColor"></circle></svg>';
+          els.exportSummaryTitle.textContent = rowCount + ' linhas · ' + colCount + ' colunas · Atenção: contém dígitos já perdidos na origem (3,52E+43)';
+          els.exportSummarySub.textContent = 'Para ter as chaves completas, carregue o arquivo original antes do Excel salvá-lo.';
+        } else if (a.delimInfo.isAmbiguousTie || a.hasAmbiguousDates) {
+          els.exportStatusIcon.className = 'export-status-icon is-warn';
+          els.exportStatusIcon.innerHTML =
+            '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 10.5 8.2 14.2 15.5 6.5"></polyline></svg>';
+          els.exportSummaryTitle.textContent = rowCount + ' linhas · ' + colCount + ' colunas · Pronta com proteção segura contra dúvidas';
+          els.exportSummarySub.textContent = 'Confira as escolhas acima ou baixe agora sem risco de perder zeros ou inverter datas.';
+        } else {
+          els.exportStatusIcon.className = 'export-status-icon';
+          els.exportStatusIcon.innerHTML =
+            '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 10.5 8.2 14.2 15.5 6.5"></polyline></svg>';
+          els.exportSummaryTitle.textContent = rowCount + ' linhas · ' + colCount + ' colunas · Pronta para abrir no Excel sem perder zeros nem acentos';
+          els.exportSummarySub.textContent = 'Arquivo .xlsx pronto para duplo clique · 100% processado no seu computador';
+        }
+
+        if (state.exportToastMsg) {
+          els.exportToast.hidden = false;
+          els.exportToastText.innerHTML = state.exportToastMsg;
+        } else {
+          els.exportToast.hidden = true;
+        }
+      }
+
+      function refreshAnalysisAndRender() {
+        currentAnalysis = runDiagnosis();
+        renderWorkspace();
+      }
+
+      /* =====================================================================
+         8. FLOATING PER-COLUMN PROTECTION POPOVER
+         ===================================================================== */
+      function autoRuleDescription(col) {
+        if (col.autoKind === 'nfe') return 'Detectado: Texto travado · Chave NF-e';
+        if (col.autoKind === 'cnpj') return 'Detectado: Texto travado · CNPJ';
+        if (col.autoKind === 'cpf') return 'Detectado: Texto travado · CPF';
+        if (col.autoKind === 'cep') return 'Detectado: Texto travado · CEP';
+        if (col.autoKind === 'code') return 'Detectado: Texto travado';
+        if (col.autoKind === 'currency') return 'Detectado: Número / Moeda (R$)';
+        if (col.autoKind === 'date') return 'Detectado: Data';
+        return 'Detectado: Texto comum';
+      }
+
+      function openColumnPopover(colIdx, anchorBtn) {
+        if (!currentAnalysis || !currentAnalysis.columns[colIdx]) return;
+        var col = currentAnalysis.columns[colIdx];
+        state.openPopoverCol = colIdx;
+
+        var options = [
+          { val: 'auto', label: 'Automático', desc: autoRuleDescription(col) },
+          { val: 'text', label: 'Travar como texto', desc: 'Preserva zeros à esquerda e chaves longas' },
+          { val: 'number', label: 'Número / Moeda', desc: 'Permite somas e cálculos no Excel' },
+          { val: 'date', label: 'Data', desc: 'Formata como data para filtros do Excel' }
+        ];
+
+        var html = '<div class="col-popover-title">Coluna ' + escapeHtml(col.letter) + ' — ' + escapeHtml(col.name) + '</div>';
+        for (var i = 0; i < options.length; i++) {
+          var opt = options[i];
+          var sel = col.overrideRule === opt.val;
+          html +=
+            '<button type="button" class="col-pop-option' + (sel ? ' is-selected' : '') + '" data-col-rule="' + opt.val + '">' +
+              '<span class="col-pop-opt-label"><span>' + escapeHtml(opt.label) + '</span>' + (sel ? '<span>✓</span>' : '') + '</span>' +
+              '<span class="col-pop-opt-desc">' + escapeHtml(opt.desc) + '</span>' +
+            '</button>';
+        }
+
+        els.colRulePopover.innerHTML = html;
+        els.colRulePopover.hidden = false;
+
+        var rect = anchorBtn.getBoundingClientRect();
+        var popWidth = 265;
+        var left = rect.left;
+        if (left + popWidth > window.innerWidth - 12) {
+          left = Math.max(12, window.innerWidth - popWidth - 12);
+        }
+        var top = rect.bottom + 6;
+        var popHeight = els.colRulePopover.offsetHeight || 215;
+        if (top + popHeight > window.innerHeight - 12) {
+          top = Math.max(12, rect.top - popHeight - 6);
+        }
+
+        els.colRulePopover.style.left = left + 'px';
+        els.colRulePopover.style.top = top + 'px';
+      }
+
+      function closeColumnPopover() {
+        state.openPopoverCol = null;
+        if (els.colRulePopover) els.colRulePopover.hidden = true;
+      }
+
+      /* =====================================================================
+         9. FILE LOADING WORKFLOW & EVENT LISTENERS
+         ===================================================================== */
+      var loadTimer = null;
+
+      function loadBytesIntoWorkspace(bytes, fileName, fileSize) {
+        if (loadTimer) clearTimeout(loadTimer);
+        closeColumnPopover();
+
+        var validationError = inspectBinaryOrEmpty(bytes, fileName);
+        if (validationError) {
+          state.view = 'empty';
+          state.fileError = validationError;
+          state.rawBytes = null;
+          renderViewShell();
+          return;
+        }
+
+        // Check if text after trimming is empty
+        var quickText = decodeRawBytes(bytes, 'auto').text;
+        if (!quickText || quickText.replace(/\uFEFF/g, '').trim().length === 0) {
+          state.view = 'empty';
+          state.fileError = {
+            title: 'Planilha sem linhas de dados',
+            message: 'O arquivo "' + fileName + '" contém apenas espaços em branco. Verifique a exportação no sistema de origem.'
+          };
+          state.rawBytes = null;
+          renderViewShell();
+          return;
+        }
+
+        state.fileError = null;
+        state.rawBytes = bytes;
+        state.fileName = fileName;
+        state.fileSize = fileSize;
+        state.proofTab = 'after';
+        state.showAllRows = false;
+        state.exportToastMsg = null;
+        resetOverrides();
+
+        // Smooth local processing feedback
+        state.view = 'loading';
+        els.loadingFileName.textContent = fileName + ' (' + formatBytes(fileSize) + ')';
+        renderViewShell();
+
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var delay = reducedMotion ? 30 : 220;
+
+        loadTimer = setTimeout(function () {
+          currentAnalysis = runDiagnosis();
+          // Expand manual adjustments panel automatically when ambiguity is detected
+          var hasAmbiguity = currentAnalysis && (
+            currentAnalysis.delimInfo.isAmbiguousTie ||
+            currentAnalysis.hasAmbiguousDates ||
+            currentAnalysis.formulaRiskCellsCount > 0
+          );
+          state.manualOpen = Boolean(hasAmbiguity);
+          state.view = 'active';
+          renderViewShell();
+          renderWorkspace();
+        }, delay);
+      }
+
+      function handleBrowserFile(file) {
+        if (!file) return;
+        if (file.size === 0) {
+          state.view = 'empty';
+          state.fileError = {
+            title: 'O arquivo selecionado está vazio (0 bytes)',
+            message: 'O arquivo "' + file.name + '" não possui conteúdo. Exporte o relatório novamente no seu sistema ou banco.'
+          };
+          renderViewShell();
+          return;
+        }
+
+        // Read up to 2 MB slice for instant preview in prototype
+        var slice = file.slice(0, 2 * 1024 * 1024);
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var buf = ev.target && ev.target.result;
+          if (!buf) {
+            state.view = 'empty';
+            state.fileError = {
+              title: 'Não foi possível ler o arquivo selecionado',
+              message: 'Tente selecionar novamente o arquivo "' + file.name + '".'
+            };
+            renderViewShell();
+            return;
+          }
+          loadBytesIntoWorkspace(new Uint8Array(buf), file.name, file.size);
+        };
+        reader.onerror = function () {
+          state.view = 'empty';
+          state.fileError = {
+            title: 'Falha de leitura local no navegador',
+            message: 'Verifique se o arquivo "' + file.name + '" não está bloqueado por outro programa e tente novamente.'
+          };
+          renderViewShell();
+        };
+        reader.readAsArrayBuffer(slice);
+      }
+
+      // Dropzone interactions
+      els.dropzoneTarget.addEventListener('click', function () {
+        els.fileInput.value = '';
+        els.fileInput.click();
+      });
+
+      els.dropzoneTarget.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          els.fileInput.value = '';
+          els.fileInput.click();
+        }
+      });
+
+      els.fileInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+          handleBrowserFile(this.files[0]);
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(function (evtName) {
+        els.dropzoneTarget.addEventListener(evtName, function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          els.dropzoneTarget.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (evtName) {
+        els.dropzoneTarget.addEventListener(evtName, function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          els.dropzoneTarget.classList.remove('is-dragover');
+        });
+      });
+
+      els.dropzoneTarget.addEventListener('drop', function (ev) {
+        var dt = ev.dataTransfer;
+        if (dt && dt.files && dt.files[0]) {
+          handleBrowserFile(dt.files[0]);
+        }
+      });
+
+      els.btnDismissFileError.addEventListener('click', function () {
+        state.fileError = null;
+        renderViewShell();
+        els.fileInput.value = '';
+        els.fileInput.click();
+      });
+
+      // Sample buttons
+      var sampleButtons = document.querySelectorAll('[data-sample]');
+      for (var sb = 0; sb < sampleButtons.length; sb++) {
+        sampleButtons[sb].addEventListener('click', function () {
+          var key = this.getAttribute('data-sample');
+          var scenario = DEMO_SCENARIOS[key];
+          if (!scenario) return;
+          var bytes = scenario.buildBytes();
+          loadBytesIntoWorkspace(bytes, scenario.fileName, bytes.length);
+        });
+      }
+
+      // Workspace top controls
+      els.btnSwitchFile.addEventListener('click', function () {
+        state.view = 'empty';
+        state.rawBytes = null;
+        state.fileError = null;
+        state.exportToastMsg = null;
+        renderViewShell();
+      });
+
+      els.btnToggleManual.addEventListener('click', function () {
+        state.manualOpen = !state.manualOpen;
+        renderWorkspace();
+      });
+
+      els.btnResetAuto.addEventListener('click', function () {
+        resetOverrides();
+        state.exportToastMsg = null;
+        refreshAnalysisAndRender();
+      });
+
+      // Manual adjustment controls
+      els.selectDelimiter.addEventListener('change', function () {
+        state.overrides.delimiter = this.value;
+        state.exportToastMsg = null;
+        refreshAnalysisAndRender();
+      });
+
+      els.selectEncoding.addEventListener('change', function () {
+        state.overrides.encoding = this.value;
+        state.exportToastMsg = null;
+        refreshAnalysisAndRender();
+      });
+
+      els.checkDoubleAccent.addEventListener('change', function () {
+        state.overrides.repairDoubleAccents = this.checked;
+        state.exportToastMsg = null;
+        refreshAnalysisAndRender();
+      });
+
+      els.btnHeaderMinus.addEventListener('click', function () {
+        if (!currentAnalysis) return;
+        var cur = currentAnalysis.effectiveHeaderRow;
+        if (cur > 1) {
+          state.overrides.headerRow = cur - 1;
+          state.exportToastMsg = null;
+          refreshAnalysisAndRender();
+        }
+      });
+
+      els.btnHeaderPlus.addEventListener('click', function () {
+        if (!currentAnalysis) return;
+        var cur = currentAnalysis.effectiveHeaderRow;
+        if (cur < currentAnalysis.rawLinesUnrepaired.length) {
+          state.overrides.headerRow = cur + 1;
+          state.exportToastMsg = null;
+          refreshAnalysisAndRender();
+        }
+      });
+
+      els.inputHeaderRow.addEventListener('change', function () {
+        var v = parseInt(this.value, 10);
+        if (!isNaN(v) && v >= 1) {
+          state.overrides.headerRow = v;
+          state.exportToastMsg = null;
+          refreshAnalysisAndRender();
+        }
+      });
+
+      els.checkNoHeader.addEventListener('change', function () {
+        state.overrides.noHeader = this.checked;
+        state.exportToastMsg = null;
+        refreshAnalysisAndRender();
+      });
+
+      els.selectDateOrder.addEventListener('change', function () {
+        state.overrides.dateOrder = this.value;
+        state.exportToastMsg = null;
+        refreshAnalysisAndRender();
+      });
+
+      els.checkFormulaSafe.addEventListener('change', function () {
+        state.overrides.formulaProtection = this.checked;
+        state.exportToastMsg = null;
+        refreshAnalysisAndRender();
+      });
+
+      // Inline ambiguity strip quick-actions delegation
+      els.warningsStrip.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button');
+        if (!btn) return;
+
+        if (btn.getAttribute('data-action') === 'reload-original') {
+          state.view = 'empty';
+          state.rawBytes = null;
+          state.fileError = null;
+          renderViewShell();
+          return;
+        }
+
+        var setDelim = btn.getAttribute('data-set-delim');
+        if (setDelim !== null) {
+          state.overrides.delimiter = setDelim;
+          state.exportToastMsg = null;
+          refreshAnalysisAndRender();
+          return;
+        }
+
+        var setDate = btn.getAttribute('data-set-date');
+        if (setDate !== null) {
+          state.overrides.dateOrder = setDate;
+          state.exportToastMsg = null;
+          refreshAnalysisAndRender();
+          return;
+        }
+
+        var setFormula = btn.getAttribute('data-set-formula');
+        if (setFormula !== null) {
+          state.overrides.formulaProtection = (setFormula === 'on');
+          state.exportToastMsg = null;
+          refreshAnalysisAndRender();
+        }
+      });
+
+      // Visual Proof Switcher Tabs
+      [els.tabAfter, els.tabBefore, els.tabCompare].forEach(function (tabBtn) {
+        tabBtn.addEventListener('click', function () {
+          state.proofTab = this.getAttribute('data-view');
+          renderWorkspace();
+        });
+      });
+
+      // Expand / collapse all rows
+      els.btnToggleAllRows.addEventListener('click', function () {
+        state.showAllRows = !state.showAllRows;
+        renderWorkspace();
+      });
+
+      // Per-column header pill click delegation
+      els.sheetTable.addEventListener('click', function (ev) {
+        var pillBtn = ev.target.closest('[data-col-idx]');
+        if (!pillBtn) return;
+        ev.stopPropagation();
+        var colIdx = Number(pillBtn.getAttribute('data-col-idx'));
+        if (state.openPopoverCol === colIdx && !els.colRulePopover.hidden) {
+          closeColumnPopover();
+          renderWorkspace();
+        } else {
+          openColumnPopover(colIdx, pillBtn);
+        }
+      });
+
+      // Column rule selection inside floating popover
+      els.colRulePopover.addEventListener('click', function (ev) {
+        var optBtn = ev.target.closest('[data-col-rule]');
+        if (!optBtn || state.openPopoverCol === null) return;
+        var chosenRule = optBtn.getAttribute('data-col-rule');
+        if (chosenRule === 'auto') {
+          delete state.overrides.colTypes[state.openPopoverCol];
+        } else {
+          state.overrides.colTypes[state.openPopoverCol] = chosenRule;
+        }
+        state.exportToastMsg = null;
+        closeColumnPopover();
+        refreshAnalysisAndRender();
+      });
+
+      // Dismiss popover on outside click, Escape, scroll, or resize
+      document.addEventListener('click', function (ev) {
+        if (state.openPopoverCol !== null && !els.colRulePopover.contains(ev.target)) {
+          closeColumnPopover();
+        }
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && state.openPopoverCol !== null) {
+          closeColumnPopover();
+        }
+      });
+
+      els.gridScrollContainer.addEventListener('scroll', function () {
+        if (state.openPopoverCol !== null) closeColumnPopover();
+      }, { passive: true });
+
+      window.addEventListener('resize', function () {
+        if (state.openPopoverCol !== null) closeColumnPopover();
+      });
+
+      // Primary .xlsx Export CTA confirmation
+      els.btnExportXlsx.addEventListener('click', function () {
+        if (!currentAnalysis) return;
+        var baseName = state.fileName.replace(/\.(csv|tsv|txt)$/i, '') || 'planilha';
+        var outName = baseName + '_corrigida.xlsx';
+        state.exportToastMsg =
+          '<strong>Pronta para download:</strong> <span class="mono">' + escapeHtml(outName) + '</span> · ' +
+          currentAnalysis.dataRows.length + ' linhas e ' + currentAnalysis.lockedColumnsCount +
+          (currentAnalysis.lockedColumnsCount === 1 ? ' coluna travada como texto' : ' colunas travadas como texto') +
+          ' preparadas localmente (0 bytes enviados à internet).';
+        renderExportBar(currentAnalysis);
+      });
+
+      els.btnCloseToast.addEventListener('click', function () {
+        state.exportToastMsg = null;
+        if (currentAnalysis) renderExportBar(currentAnalysis);
+      });
+
+      // Initial render
+      renderViewShell();
+    })();
+  </script>
+</body>
+</html>
+```
+
+### Escolhas visuais e comportamentais abertas à sua avaliação
+
+- **Hierarquia inicial e linguagem sem jargão técnico:** O cabeçalho e a chamada principal abrem diretamente no problema cotidiano (`Abra planilhas exportadas no Excel sem quebrar acentos, colunas ou zeros à esquerda`), mantendo os formatos `.csv`, `.txt` e `.tsv` restritos à dica discreta da área de seleção de arquivo.
+- **Exposição progressiva de dúvidas e ajustes:** O painel `"Ajustes manuais"` permanece recolhido quando o diagnóstico automático não encontra conflitos (cenário 1) e se expande automaticamente acompanhado dos alertas âmbar/vermelho quando há empate de separador, datas ambíguas (`05/06/2026`), prefixos de fórmula (`=SUM(...)`) ou truncamento irreversível na origem (`3,52E+43`).
+- **Prova visual e controle por coluna:** A grade contida alterna entre `"Depois (pronta para o Excel)"`, `"Antes (como o Excel quebrava)"` e `"Comparar correções"`, com seletor flutuante em cada cabeçalho de coluna para sobrescrever regras de proteção com atualização imediata nas células.
+github.com (MIT)
+github.com (Apache - 2.0)
