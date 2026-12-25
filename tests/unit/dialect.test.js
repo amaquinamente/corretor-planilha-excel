@@ -84,6 +84,28 @@ describe("dialect directives, preambles, ties, quotes, and whitespace", () => {
 				(d) => d.code === "MALFORMED_QUOTES_RECOVERED",
 			),
 		);
+
+		// Regression guard for DEF-ORACLE-001: mid-field quote must not absorb file tail in sample/preview window.
+		const bulkRows = [
+			"codigo;descri\u00C3\u00A7\u00C3\u00A3o;cidade",
+			'001;TV 50";S\u00C3\u00A3o Paulo',
+		];
+		for (let i = 2; i <= 500; i++) {
+			bulkRows.push(
+				`${String(i).padStart(4, "0")};Exporta\u00C3\u00A7\u00C3\u00A3o ${i};S\u00C3\u00A3o Paulo`,
+			);
+		}
+		const bulkRes = analyzeSpreadsheet(
+			enc.encode(`${bulkRows.join("\n")}\n`),
+			"tv50_mojibake.csv",
+		);
+		assert.equal(bulkRes.ok, true);
+		assert.equal(bulkRes.analysis.effectiveDelimiter, ";");
+		assert.equal(bulkRes.analysis.delimInfo.lowRowCountSample, false);
+		assert.equal(bulkRes.analysis.previewRows.length, 200);
+		assert.equal(bulkRes.analysis.beforePreviewRows.length, 200);
+		assert.equal(bulkRes.analysis.rawPreviewRows.length, 200);
+		assert.equal(bulkRes.analysis.totalDataRows, 500);
 	});
 
 	test("disambiguates duplicate headers linearly", () => {

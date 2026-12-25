@@ -75,24 +75,46 @@ export function isolateCommentPreamble(text) {
 	};
 }
 
+const DEFAULT_MAX_SAMPLE_CHARS = 256 * 1024;
+const DELIM_BOUNDARY_SET = new Set([";", ",", "\t", "|"]);
+
+function isSampleFieldStart(cur) {
+	if (cur.length === 0) return true;
+	return DELIM_BOUNDARY_SET.has(cur.charAt(cur.length - 1));
+}
+
+function advanceSampleQuote(text, i, cur, inQuotes) {
+	if (inQuotes && text.charAt(i + 1) === '"') {
+		return { cur: `${cur}""`, inQuotes, nextIndex: i + 1 };
+	}
+	const toggle = inQuotes || isSampleFieldStart(cur);
+	return {
+		cur: `${cur}"`,
+		inQuotes: toggle ? !inQuotes : inQuotes,
+		nextIndex: i,
+	};
+}
+
 /**
- * Splits a bounded text prefix into raw logical records (respecting quoted newlines)
- * strictly for dialect sniffing, without dropping blank lines silently or trimming cells.
+ * Splits a bounded text prefix into raw logical records without absorbing
+ * the file tail on unescaped mid-field quotes (e.g. `TV 50"`).
  */
-export function extractSampleRecords(text, maxLines = 40) {
+export function extractSampleRecords(
+	text,
+	maxLines = 40,
+	maxTotalChars = DEFAULT_MAX_SAMPLE_CHARS,
+) {
 	const records = [];
+	const limit = Math.min(text.length, Math.max(1, maxTotalChars));
 	let cur = "";
 	let inQuotes = false;
-	for (let i = 0; i < text.length; i++) {
+	for (let i = 0; i < limit; i++) {
 		const ch = text.charAt(i);
 		if (ch === '"') {
-			if (inQuotes && text.charAt(i + 1) === '"') {
-				cur += '""';
-				i++;
-			} else {
-				inQuotes = !inQuotes;
-				cur += ch;
-			}
+			const step = advanceSampleQuote(text, i, cur, inQuotes);
+			cur = step.cur;
+			inQuotes = step.inQuotes;
+			i = step.nextIndex;
 			continue;
 		}
 		if ((ch === "\n" || ch === "\r") && !inQuotes) {
