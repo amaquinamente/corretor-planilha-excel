@@ -74,7 +74,9 @@ function buildProtectedValueCard(v, coord) {
 				? simulateExcelBrokenCell(v).display
 				: "Rejeitado por validadores antigos",
 			after: v,
-			note: "Preserva os 14 caracteres exatos do CNPJ como texto.",
+			note: isAlnumCnpj
+				? "Preserva os 14 caracteres exatos do CNPJ como texto."
+				: "Preserva os 14 dígitos exatos do CNPJ sem cortar o zero inicial.",
 		};
 	}
 	if (RE_CPF_11.test(v) && v.startsWith("0")) {
