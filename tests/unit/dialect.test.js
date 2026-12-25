@@ -103,18 +103,40 @@ describe("dialect directives, preambles, ties, quotes, and whitespace", () => {
 		assert.equal(parsed.rows[1][0], "  keep  ");
 		assert.equal(parsed.rows[1][1], "  pad ");
 		assert.deepEqual(parsed.rows[2], [""]);
+
+		const res = analyzeSpreadsheet(
+			enc.encode("A;B\n1;2\n\n3;4\n\n\n5;6\n"),
+			"blanks.csv",
+		);
+		assert.equal(res.ok, true);
+		assert.equal(res.analysis.blankRowsCount, 3);
+		assert.equal(res.analysis.totalDataRows, 3);
+		assert.ok(
+			res.analysis.diagnostics.some((d) => d.code === "BLANK_ROWS_REMOVED"),
+		);
 	});
 });
 
 describe("guarded parseSafeCurrency and parseBrNumber", () => {
-	test("parseSafeCurrency rejects unpunctuated digits, accounting parens, trailing minus, sci, and empty", () => {
-		for (const bad of ["1234", "(R$ 1,00)", "1,00-", "1e5", ""]) {
+	test("parseSafeCurrency rejects unpunctuated digits, accounting parens, trailing minus, sci, double signs, and empty", () => {
+		for (const bad of [
+			"1234",
+			"(R$ 1,00)",
+			"1,00-",
+			"1e5",
+			"",
+			"-R$ -10,00",
+			"+R$ -10,00",
+			"-R$ +10,00",
+			"+R$ +10,00",
+		]) {
 			assert.equal(parseSafeCurrency(bad), null, `Should reject ${bad}`);
 		}
 		assert.equal(parseSafeCurrency("R$ 1.249,90"), 1249.9);
 		assert.equal(parseSafeCurrency("-R$ 120,50"), -120.5);
 		assert.equal(parseSafeCurrency("R$ -5,25"), -5.25);
 		assert.equal(parseSafeCurrency("+R$ 10,00"), 10);
+		assert.equal(parseSafeCurrency("r$ 10,50"), 10.5);
 	});
 
 	test("parseBrNumber rejects accounting parens, trailing minus, sci, and empty while parsing valid numbers", () => {

@@ -101,14 +101,13 @@ describe("OOXML .xlsx writer, Python zipfile/XML audit, and LibreOffice round-tr
 		const rtBytes = roundTripLibreOffice(exported.bytes);
 		const tmpInspect = inspectXlsxViaPython(rtBytes);
 
+		const textOf = (cell) => (cell.t === "s" ? cell.ss : cell.is);
 		assert.ok(tmpInspect.names.includes("xl/worksheets/sheet1.xml"));
 		assert.equal(tmpInspect.cells.F2.v, "-120.5");
-		// LibreOffice may convert inlineStr into sharedStrings.xml on save; verify values via Python XML.
-		assert.ok(
-			tmpInspect.cells.A2.is === fx.cnpjV2 || tmpInspect.cells.A2.t === "s",
-		);
-		assert.ok(
-			tmpInspect.cells.D2.is === fx.nfePre2019 || tmpInspect.cells.D2.t === "s",
-		);
+		assert.equal(textOf(tmpInspect.cells.A2), fx.cnpjV2);
+		assert.equal(textOf(tmpInspect.cells.B2), fx.cpfValid);
+		assert.equal(textOf(tmpInspect.cells.C2), fx.cepValid);
+		assert.equal(textOf(tmpInspect.cells.D2), fx.nfePre2019);
+		assert.equal(textOf(tmpInspect.cells.E2), "Ação São Paulo");
 	});
 });

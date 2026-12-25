@@ -115,6 +115,20 @@ describe("encoding BOM, streaming decode, and UTF-32 rejection", () => {
 		assert.equal(res.ok, false);
 		assert.equal(res.error.code, "UNSUPPORTED_UTF32");
 	});
+
+	test("BOM-less UTF-16 is rejected explicitly instead of decoding as UTF-8 with NUL bytes", () => {
+		const utf16NoBom = new Uint8Array([
+			0x41, 0x00, 0x3b, 0x00, 0x42, 0x00, 0x0a, 0x00, 0x31, 0x00, 0x3b, 0x00,
+			0x32, 0x00,
+		]);
+		assert.equal(
+			inspectBinaryOrEmpty(utf16NoBom, "nobom.csv")?.code,
+			"UTF16_NO_BOM",
+		);
+		const res = analyzeSpreadsheet(utf16NoBom, "nobom.csv");
+		assert.equal(res.ok, false);
+		assert.equal(res.error.code, "UTF16_NO_BOM");
+	});
 });
 
 describe("mojibake detection, CP1252 reversal, and false-positive firewall", () => {

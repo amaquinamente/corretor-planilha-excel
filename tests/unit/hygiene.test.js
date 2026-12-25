@@ -114,9 +114,11 @@ describe("design reference integrity, dist/ CSP hygiene, and lockfile supply cha
 				.replace(/^\s*\/\/.*$/gm, "");
 			const rel = path.relative(REPO_ROOT, file);
 			assert.equal(
-				/\.innerHTML\b/.test(codeOnly),
+				/\.(?:innerHTML|outerHTML)\b|\binsertAdjacentHTML\b|\bdocument\.write\b|\beval\s*\(|\bnew\s+Function\b/.test(
+					codeOnly,
+				),
 				false,
-				`innerHTML in ${rel}`,
+				`Unsafe sink in ${rel}`,
 			);
 			assert.equal(
 				/\bAsyncZipDeflate\b/.test(codeOnly),

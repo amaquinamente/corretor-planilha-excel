@@ -257,7 +257,7 @@ export function analyzeSpreadsheet(bytes, fileName, overrides) {
 	const sampleLines = extractSampleRecords(workComments.remainingText, 40);
 	const rawLinesUnrepaired = extractSampleRecords(
 		rawComments.remainingText,
-		Math.max(40, previewLimit),
+		Math.max(40, previewLimit + 64),
 	);
 
 	const delimInfo = scoreDelimiterCandidates(sampleLines);

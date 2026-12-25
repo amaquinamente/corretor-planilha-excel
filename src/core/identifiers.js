@@ -110,7 +110,7 @@ export const RE_SCI_TRUNCATED = /^[+-]?\d+(?:[.,]\d+)?E\+\d+$/i;
 
 // Strict pt-BR currency/number patterns (blocks accounting parens, trailing minus, sci notation).
 export const RE_BR_CURRENCY_WITH_SYMBOL =
-	/^[+-]?\s*R\$\s*[+-]?\s*(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,4})?$/;
+	/^(?:[+-]?\s*R\$|R\$\s*[+-]?)\s*(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,4})?$/i;
 export const RE_BR_NUMBER_FORMATTED =
 	/^[+-]?(?:\d{1,3}(?:\.\d{3})+)(?:,\d{1,6})?$/;
 export const RE_BR_NUMBER_DECIMAL = /^[+-]?\d+,\d{1,6}$/;

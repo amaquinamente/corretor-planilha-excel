@@ -173,10 +173,14 @@ function checkBinaryControlBytes(bytes, fileName) {
 	}
 	const looksUtf16NoBom =
 		nullCount > sampleLen * 0.22 && weirdControlCount < sampleLen * 0.03;
-	if (
-		!looksUtf16NoBom &&
-		(nullCount > 2 || weirdControlCount > sampleLen * 0.08)
-	) {
+	if (looksUtf16NoBom) {
+		return {
+			code: "UTF16_NO_BOM",
+			title: "Arquivo UTF-16 sem marcação de ordem de bytes (BOM)",
+			message: `O arquivo "${fileName}" parece estar em UTF-16 sem BOM, o que impede saber com certeza se é LE ou BE sem risco de corromper caracteres. Exporte novamente como UTF-8, Windows-1252 ou UTF-16 com BOM.`,
+		};
+	}
+	if (nullCount > 2 || weirdControlCount > sampleLen * 0.08) {
 		return {
 			code: "BINARY_UNKNOWN",
 			title: "Formato de arquivo binário não reconhecido",
@@ -275,7 +279,7 @@ function decodeForcedUtf8(bytes, bom, chunkSize) {
 		bomType: bom,
 		fallbackApplied: false,
 		encodingAssumptionNote: invalidBytesDetected
-			? 'Forçado UTF-8, mas há bytes inválidos substituídos por "". Tente Windows-1252.'
+			? 'Forçado UTF-8, mas há bytes inválidos substituídos por "\uFFFD". Tente Windows-1252.'
 			: null,
 		hasNonAsciiBytes: ranges.hasNonAscii,
 	};

@@ -277,6 +277,15 @@ function pushColumnAuditDiagnostics(out, a, overrides) {
 				"Ajuste a linha de cabeçalho para incluir os registros da planilha.",
 		});
 	}
+	if (a.blankRowsCount > 0) {
+		out.push({
+			code: "BLANK_ROWS_REMOVED",
+			severity: "info",
+			titlePtBr: `${a.blankRowsCount} linha(s) em branco removida(s)`,
+			messagePtBr:
+				"Linhas completamente vazias foram omitidas da tabela final para manter os filtros contínuos no Excel.",
+		});
+	}
 }
 
 export function buildDiagnostics(analysis, overrides, mojibakeMode) {

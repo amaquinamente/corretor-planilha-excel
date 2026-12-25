@@ -95,6 +95,12 @@ with zipfile.ZipFile(path, "r") as zf:
     sheet_xml = zf.read("xl/worksheets/sheet1.xml").decode("utf-8")
     styles_xml = zf.read("xl/styles.xml").decode("utf-8")
     workbook_xml = zf.read("xl/workbook.xml").decode("utf-8")
+    shared_strings = []
+    if "xl/sharedStrings.xml" in names:
+        ss_root = ET.fromstring(zf.read("xl/sharedStrings.xml").decode("utf-8"))
+        ss_ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        for si in ss_root.findall("m:si", ss_ns):
+            shared_strings.append("".join(t.text or "" for t in si.findall(".//m:t", ss_ns)))
 
 ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 root = ET.fromstring(sheet_xml)
@@ -110,11 +116,17 @@ for row_el in target_rows:
         t_el = c.find("m:is/m:t", ns)
         v_el = c.find("m:v", ns)
         space = t_el.attrib.get("{http://www.w3.org/XML/1998/namespace}space") if t_el is not None else None
+        is_val = t_el.text if (t_el is not None and t_el.text is not None) else ("" if t_el is not None else None)
+        v_val = v_el.text if v_el is not None else None
+        ss_val = None
+        if cell_type == "s" and v_val is not None:
+            ss_val = shared_strings[int(v_val)]
         cells[ref] = {
             "t": cell_type,
             "s": style,
-            "is": t_el.text if (t_el is not None and t_el.text is not None) else ("" if t_el is not None else None),
-            "v": v_el.text if v_el is not None else None,
+            "is": is_val,
+            "v": v_val,
+            "ss": ss_val,
             "xmlSpace": space,
         }
 
